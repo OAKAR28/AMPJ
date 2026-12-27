@@ -50,7 +50,7 @@ export function MapPreviewCard({
 
   return (
     <div
-      className={`pointer-events-auto w-[min(360px,calc(100vw-1.5rem))] overflow-hidden rounded-[18px] border border-hairline bg-surface shadow-[0_20px_48px_rgba(80,55,20,0.18)] ${
+      className={`pointer-events-auto w-[min(360px,calc(100vw-1.5rem))] overflow-hidden rounded-[16px] border border-hairline bg-surface shadow-[var(--theme-shadow-floating)] ${
         isExiting ? "animate-zoom-out" : "animate-zoom-in"
       }`}
     >
@@ -60,12 +60,12 @@ export function MapPreviewCard({
             <img
               src={place.thumbnailUrl}
               alt={place.name}
-              className="h-14 w-14 shrink-0 rounded-[12px] border border-hairline object-cover"
+              className="h-14 w-14 shrink-0 rounded-[10px] border border-hairline bg-brief object-cover"
             />
           ) : null}
 
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] font-bold">
+            <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] font-semibold">
               <span
                 className={
                   place.kind === "restaurant" ? "text-restaurant" : "text-open"
@@ -91,7 +91,7 @@ export function MapPreviewCard({
               </span>
             </div>
             <h3
-              className={`${typography.titleClassName} mt-0.5 truncate text-[16.5px] font-extrabold text-ink`}
+              className={`${typography.titleClassName} mt-0.5 truncate text-[16px] font-semibold text-ink`}
             >
               {place.name}
             </h3>
@@ -116,7 +116,7 @@ export function MapPreviewCard({
               type="button"
               onClick={() => onToggleSaved(place)}
               aria-label={saved ? "Remove from saved" : "Save place"}
-              className={`rounded-[9px] border p-1.5 transition-colors ${
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-[8px] border transition-colors ${
                 saved
                   ? "border-ink bg-ink text-canvas"
                   : "border-hairline bg-canvas text-ink-muted hover:text-ink"
@@ -124,7 +124,7 @@ export function MapPreviewCard({
             >
               <Bookmark
                 className="h-3.5 w-3.5"
-                strokeWidth={1.75}
+                strokeWidth={1.5}
                 fill={saved ? "currentColor" : "none"}
               />
             </button>
@@ -132,9 +132,9 @@ export function MapPreviewCard({
               type="button"
               onClick={onDismiss}
               aria-label="Dismiss map preview"
-              className="rounded-[9px] border border-hairline bg-canvas p-1.5 text-ink-muted hover:text-ink"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-hairline bg-canvas text-ink-muted hover:text-ink"
             >
-              <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <X className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
           </div>
         </div>
@@ -143,7 +143,7 @@ export function MapPreviewCard({
           {place.shortPreview}
         </p>
 
-        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-muted tabular-nums">
+        <div className="flex items-center gap-1.5 text-[12px] font-medium text-ink-muted tabular-nums">
           <MetroBadge line={place.nearestMetro.line} />
           <span className="truncate">
             {place.nearestMetro.station} · {place.nearestMetro.walkMinutes} min
@@ -155,16 +155,16 @@ export function MapPreviewCard({
           <button
             type="button"
             onClick={() => onViewDetails(place)}
-            className="flex-1 rounded-[11px] bg-ink px-3.5 py-2.5 text-[13px] font-bold text-canvas transition-colors hover:bg-ink/90 whitespace-nowrap"
+            className="inline-flex h-10 flex-1 items-center justify-center rounded-[10px] bg-ink px-3.5 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90 whitespace-nowrap"
           >
             View details
           </button>
           <button
             type="button"
             onClick={() => onOpenMaps(place)}
-            className="inline-flex items-center gap-1.5 rounded-[11px] bg-restaurant px-3.5 py-2.5 text-[13px] font-extrabold text-surface transition-colors hover:bg-restaurant/90 whitespace-nowrap"
+            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] bg-restaurant px-3.5 text-[13px] font-semibold text-on-restaurant transition-opacity hover:opacity-90 whitespace-nowrap"
           >
-            <Navigation className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+            <Navigation className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
             Directions
           </button>
         </div>

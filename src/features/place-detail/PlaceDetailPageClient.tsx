@@ -5,6 +5,7 @@ import { useSavedPlaces } from "@/features/directory/useSavedPlaces";
 import { ReportIssueModal } from "@/features/feedback/ReportIssueModal";
 import { SuggestEditModal } from "@/features/feedback/SuggestEditModal";
 import { openNativeDirections } from "@/features/map-launcher/openNativeDirections";
+import { ThemeSwitcher } from "@/features/theme/ThemeSwitcher";
 import { ToastBanner } from "@/features/ui/ToastBanner";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -66,26 +67,29 @@ export function PlaceDetailPageClient({
 
   return (
     <div className="min-h-dvh bg-canvas text-ink">
-      <header className="sticky top-0 z-10 border-b border-hairline bg-canvas">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-4 sm:px-6">
+      <header className="sticky top-0 z-20 border-b border-hairline bg-canvas">
+        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             href={`/explore?place=${encodeURIComponent(place.slug)}`}
-            className="inline-flex items-center gap-1.5 text-[14px] font-bold text-ink transition-colors hover:text-restaurant whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink transition-colors hover:text-restaurant whitespace-nowrap"
           >
-            <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+            <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={1.5} />
             Back to map
           </Link>
 
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-[17px] font-extrabold tracking-[-0.02em] text-ink whitespace-nowrap"
-          >
-            <span
-              className="h-3 w-3 rounded-full bg-restaurant"
-              aria-hidden="true"
-            />
-            milano asia
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 text-[16px] font-bold tracking-[-0.02em] text-ink whitespace-nowrap"
+            >
+              <span
+                className="h-2.5 w-2.5 rounded-full bg-restaurant"
+                aria-hidden="true"
+              />
+              milano asia
+            </Link>
+            <ThemeSwitcher compact />
+          </div>
         </div>
       </header>
 

@@ -113,7 +113,7 @@ export function ReportIssueModal({ place, onClose }: ReportIssueModalProps) {
       open
       aria-modal="true"
       aria-labelledby="report-issue-title"
-      className={`fixed inset-0 z-50 m-0 flex h-full w-full max-w-none max-h-none items-end justify-center border-0 bg-ink/45 p-0 sm:items-center sm:p-4 ${
+      className={`fixed inset-0 z-50 m-0 flex h-full w-full max-w-none max-h-none items-end justify-center border-0 bg-[var(--theme-backdrop)] p-0 sm:items-center sm:p-4 ${
         isExiting ? "animate-fade-out" : "animate-fade-in"
       }`}
     >
@@ -124,18 +124,18 @@ export function ReportIssueModal({ place, onClose }: ReportIssueModalProps) {
         className="fixed inset-0 cursor-default bg-transparent"
       />
       <div
-        className={`relative z-10 w-full max-w-md overflow-hidden rounded-t-[20px] border border-hairline bg-surface shadow-[0_24px_54px_rgba(51,38,26,0.24)] sm:rounded-[20px] ${
+        className={`relative z-10 w-full max-w-md overflow-hidden rounded-t-[18px] border border-hairline bg-surface shadow-[var(--theme-shadow-floating)] sm:rounded-[18px] ${
           isExiting ? "animate-zoom-out" : "animate-zoom-in"
         }`}
       >
         <div className="flex items-start justify-between gap-3 border-b border-hairline bg-canvas px-5 py-4">
           <div className="min-w-0">
-            <p className="text-[11.5px] font-extrabold uppercase tracking-[0.14em] text-restaurant">
+            <p className="text-[12.5px] font-semibold text-restaurant">
               Quick report
             </p>
             <h2
               id="report-issue-title"
-              className="truncate text-[18px] font-extrabold text-ink"
+              className="truncate text-[18px] font-bold text-ink"
             >
               {renderedPlace.name}
             </h2>

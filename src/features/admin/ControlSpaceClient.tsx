@@ -8,6 +8,7 @@ import type {
   IssueReport,
   SecurityScanResult,
 } from "@/domain/entities/place.schema";
+import { ThemeSwitcher } from "@/features/theme/ThemeSwitcher";
 import {
   AlertTriangle,
   Check,
@@ -221,19 +222,22 @@ export function ControlSpaceClient({
   if (!authenticated) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-canvas px-4 py-12 text-ink">
-        <div className="w-full max-w-md rounded-[18px] border border-hairline bg-surface p-8 shadow-[0_24px_54px_rgba(80,55,20,0.12)]">
-          <div className="mb-6 flex items-center gap-3">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] bg-ink text-canvas">
-              <Lock className="h-4 w-4" strokeWidth={1.75} />
-            </span>
-            <div>
-              <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-restaurant">
-                Private Control Space
-              </p>
-              <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-ink">
-                Milano Asia Moderation
-              </h1>
+        <div className="w-full max-w-md rounded-[16px] border border-hairline bg-surface p-8 shadow-[var(--theme-shadow-elevated)]">
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] bg-ink text-canvas">
+                <Lock className="h-4 w-4" strokeWidth={1.5} />
+              </span>
+              <div>
+                <p className="text-[12.5px] font-semibold text-restaurant">
+                  Private Control Space
+                </p>
+                <h1 className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+                  Milano Asia Moderation
+                </h1>
+              </div>
             </div>
+            <ThemeSwitcher compact />
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
@@ -300,15 +304,16 @@ export function ControlSpaceClient({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <ThemeSwitcher compact />
             <button
               type="button"
               onClick={() => void loadQueue()}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-[10px] border border-hairline bg-canvas px-3 py-2 text-[13px] font-semibold text-ink hover:border-ink/40"
+              className="inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-hairline bg-canvas px-3 text-[12.5px] font-semibold text-ink hover:border-ink/40 whitespace-nowrap"
             >
               <RefreshCw
-                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
                 strokeWidth={1.5}
               />
               Refresh
@@ -316,16 +321,16 @@ export function ControlSpaceClient({
             <Link
               href="/explore"
               rel="noreferrer"
-              className="rounded-[10px] border border-hairline bg-surface px-3 py-2 text-[13px] font-semibold text-ink-muted hover:text-ink"
+              className="inline-flex h-8 items-center rounded-[9px] border border-hairline bg-surface px-3 text-[12.5px] font-semibold text-ink-muted hover:text-ink whitespace-nowrap"
             >
               Open map
             </Link>
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className="inline-flex items-center gap-1.5 rounded-[10px] bg-ink px-3.5 py-2 text-[13px] font-semibold text-canvas hover:bg-ink/90"
+              className="inline-flex h-8 items-center gap-1.5 rounded-[9px] bg-ink px-3 text-[12.5px] font-semibold text-canvas hover:opacity-90 whitespace-nowrap"
             >
-              <LogOut className="h-4 w-4" strokeWidth={1.5} />
+              <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
               Lock
             </button>
           </div>
@@ -455,7 +460,7 @@ export function ControlSpaceClient({
                   return (
                     <article
                       key={item.id}
-                      className="rounded-[18px] border border-hairline bg-surface p-5 shadow-[0_8px_24px_rgba(80,55,20,0.06)] space-y-4"
+                      className="space-y-4 rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)]"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
@@ -614,7 +619,7 @@ export function ControlSpaceClient({
                             onClick={() =>
                               void handleDecision(item.id, "approve", isBlocked)
                             }
-                            className="inline-flex items-center gap-1.5 rounded-[10px] bg-restaurant px-4 py-2 text-[13px] font-bold text-surface hover:bg-restaurant/90 disabled:opacity-40"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-restaurant px-4 text-[13px] font-semibold text-on-restaurant transition-opacity hover:opacity-90 disabled:opacity-40 whitespace-nowrap"
                           >
                             <Check className="h-4 w-4" strokeWidth={1.75} />
                             Approve & publish
@@ -719,7 +724,7 @@ export function ControlSpaceClient({
                     syncingGoogle || !data?.summary.googlePlacesConfigured
                   }
                   onClick={() => void handleRunGoogleSync(10)}
-                  className="rounded-[12px] bg-restaurant px-4 py-2.5 text-[13.5px] font-bold text-surface hover:bg-restaurant/90 disabled:opacity-45"
+                  className="inline-flex h-10 items-center rounded-[10px] bg-restaurant px-4 text-[13.5px] font-semibold text-on-restaurant transition-opacity hover:opacity-90 disabled:opacity-45 whitespace-nowrap"
                 >
                   {syncingGoogle ? "Syncing..." : "Sync next 10 places"}
                 </button>

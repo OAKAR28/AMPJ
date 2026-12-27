@@ -201,7 +201,7 @@ export function SuggestEditModal({ place, onClose }: SuggestEditModalProps) {
       open
       aria-modal="true"
       aria-labelledby="suggest-edit-title"
-      className={`fixed inset-0 z-50 m-0 flex h-full w-full max-w-none max-h-none items-end justify-center border-0 bg-ink/45 p-0 sm:items-center sm:p-4 ${
+      className={`fixed inset-0 z-50 m-0 flex h-full w-full max-w-none max-h-none items-end justify-center border-0 bg-[var(--theme-backdrop)] p-0 sm:items-center sm:p-4 ${
         isExiting ? "animate-fade-out" : "animate-fade-in"
       }`}
     >
@@ -212,18 +212,18 @@ export function SuggestEditModal({ place, onClose }: SuggestEditModalProps) {
         className="fixed inset-0 cursor-default bg-transparent"
       />
       <div
-        className={`relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-[20px] border border-hairline bg-surface shadow-[0_24px_54px_rgba(51,38,26,0.24)] sm:rounded-[20px] ${
+        className={`relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-[18px] border border-hairline bg-surface shadow-[var(--theme-shadow-floating)] sm:rounded-[18px] ${
           isExiting ? "animate-zoom-out" : "animate-zoom-in"
         }`}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-hairline bg-canvas px-5 py-4">
           <div className="min-w-0">
-            <p className="text-[11.5px] font-extrabold uppercase tracking-[0.14em] text-restaurant">
+            <p className="text-[12.5px] font-semibold text-restaurant">
               Suggest an edit
             </p>
             <h2
               id="suggest-edit-title"
-              className="truncate text-[19px] font-extrabold text-ink"
+              className="truncate text-[18px] font-bold text-ink"
             >
               {renderedPlace.name}
             </h2>
@@ -324,7 +324,7 @@ export function SuggestEditModal({ place, onClose }: SuggestEditModalProps) {
               </label>
 
               {suggestions.length > 0 ? (
-                <ul className="absolute left-0 right-0 top-full z-20 mt-1.5 max-h-44 overflow-y-auto divide-y divide-hairline rounded-[12px] border border-hairline bg-surface shadow-[0_14px_30px_rgba(80,55,20,0.16)]">
+                <ul className="absolute left-0 right-0 top-full z-20 mt-1.5 max-h-44 overflow-y-auto divide-y divide-hairline rounded-[12px] border border-hairline bg-surface shadow-[var(--theme-shadow-floating)]">
                   {suggestions.map((item) => (
                     <li key={item.id}>
                       <button
@@ -492,7 +492,7 @@ export function SuggestEditModal({ place, onClose }: SuggestEditModalProps) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-[12px] bg-restaurant px-5 py-2.5 text-[13.5px] font-extrabold text-surface hover:bg-restaurant/90 disabled:opacity-50"
+                className="inline-flex h-10 items-center rounded-[10px] bg-restaurant px-5 text-[13.5px] font-semibold text-on-restaurant transition-opacity hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
               >
                 {submitting ? "Sending..." : "Send edit for review"}
               </button>

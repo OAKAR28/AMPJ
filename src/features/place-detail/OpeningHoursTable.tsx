@@ -35,21 +35,21 @@ export function OpeningHoursTable({
   return (
     <section
       aria-label="Opening hours"
-      className="space-y-3 rounded-[18px] border border-hairline bg-surface p-5 shadow-[0_8px_24px_rgba(80,55,20,0.06)]"
+      className="space-y-3 rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[14px] font-extrabold text-ink">
+        <h2 className="text-[14px] font-semibold text-ink">
           Opening hours (Milan)
         </h2>
         <span
-          className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-bold ${badge.tone}`}
+          className={`rounded-[7px] px-2.5 py-0.5 text-[11.5px] font-semibold ${badge.tone}`}
         >
           {badge.label}
         </span>
       </div>
 
       {hoursSource === "estimated" ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-hairline bg-tint-honey px-3.5 py-2.5 text-[12.5px] text-ink-muted">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-hairline bg-tint-honey px-3.5 py-2.5 text-[12.5px] text-ink-muted">
           <span>
             Hours are estimated until synced with Google Places or updated by
             you.
@@ -58,7 +58,7 @@ export function OpeningHoursTable({
             <button
               type="button"
               onClick={onSuggestEdit}
-              className="font-bold text-restaurant underline underline-offset-4 hover:text-ink"
+              className="font-semibold text-restaurant underline underline-offset-4 hover:text-ink whitespace-nowrap"
             >
               Update hours
             </button>
@@ -74,7 +74,7 @@ export function OpeningHoursTable({
             <div
               key={day}
               className={`flex items-center justify-between px-3.5 py-2 text-[13px] tabular-nums ${
-                isToday ? "bg-brief font-bold text-ink" : "text-ink-muted"
+                isToday ? "bg-brief font-semibold text-ink" : "text-ink-muted"
               }`}
             >
               <span className="flex items-center gap-2">

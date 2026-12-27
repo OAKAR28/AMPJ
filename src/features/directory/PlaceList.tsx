@@ -72,7 +72,7 @@ function formatReadableStatus(
   }
   return status.statusLabel
     .replace(/^OPENS /, "Opens ")
-    .replace(/^CLOSED · OPENS /, "Closed · opens ")
+    .replace(/^CLOSED · OPENS /, "Opens ")
     .replace(/^TEMPORARILY CLOSED$/, "Closed");
 }
 
@@ -93,8 +93,8 @@ export function PlaceList({
   if (places.length === 0) {
     return (
       <div className="p-8 text-center">
-        <div className="mx-auto max-w-xs rounded-[18px] border border-hairline bg-surface p-6 shadow-[0_8px_24px_rgba(80,55,20,0.06)]">
-          <p className="text-[16px] font-extrabold text-ink">
+        <div className="mx-auto max-w-xs rounded-[16px] border border-hairline bg-surface p-6 shadow-[var(--theme-shadow-card)]">
+          <p className="text-[16px] font-semibold text-ink">
             No matching spots
           </p>
           <p className="mt-1.5 text-[13.5px] text-ink-muted">
@@ -103,7 +103,7 @@ export function PlaceList({
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-4 rounded-[10px] bg-ink px-4 py-2 text-[13px] font-bold text-canvas hover:bg-ink/90"
+            className="mt-4 inline-flex h-9 items-center rounded-[9px] bg-ink px-4 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90 whitespace-nowrap"
           >
             Reset filters
           </button>
@@ -113,7 +113,7 @@ export function PlaceList({
   }
 
   return (
-    <ul className="space-y-2.5 bg-canvas px-3.5 py-3.5 pb-28 lg:pb-8">
+    <ul className="space-y-2.5 bg-canvas px-4 py-3.5 pb-28 lg:pb-8">
       {places.map((place) => {
         const isSelected = selectedPlaceId === place.id;
         const isHovered = hoveredPlaceId === place.id;
@@ -135,11 +135,11 @@ export function PlaceList({
             key={place.id}
             onMouseEnter={() => onHoverPlace(place.id)}
             onMouseLeave={() => onHoverPlace(null)}
-            className={`relative flex items-start gap-3 rounded-[16px] border p-3 transition-[border-color,box-shadow,background-color] duration-150 ${
+            className={`relative flex items-start gap-3 rounded-[14px] border p-3 transition-[border-color,box-shadow,background-color] duration-150 ${
               isSelected
-                ? "border-ink bg-surface shadow-[0_12px_28px_rgba(80,55,20,0.12)]"
+                ? "border-ink bg-surface shadow-[var(--theme-shadow-elevated)]"
                 : isHovered
-                  ? "border-ink/40 bg-surface shadow-[0_8px_20px_rgba(80,55,20,0.08)]"
+                  ? "border-ink/40 bg-surface shadow-[var(--theme-shadow-card)]"
                   : "border-hairline bg-surface hover:border-ink/35"
             }`}
           >
@@ -152,55 +152,61 @@ export function PlaceList({
             >
               <PlaceThumbnail place={place} />
 
-              <div className="min-w-0 flex-1 space-y-1.5 pr-1">
-                <div className="flex items-baseline gap-2">
-                  <h2
-                    className={`${typography.titleClassName} truncate text-[15.5px] font-extrabold leading-snug text-ink`}
-                  >
-                    {place.name}
-                  </h2>
-                  {place.nativeName ? (
-                    <span
-                      lang={typography.nativeLang}
-                      className={`${typography.nativeClassName} hidden truncate text-[12.5px] text-ink-subtle sm:inline`}
+              <div className="min-w-0 flex-1 space-y-1.5">
+                {/* Row 1: Title + Native Script + Right-Aligned Price */}
+                <div className="flex items-baseline justify-between gap-2">
+                  <div className="flex min-w-0 items-baseline gap-1.5">
+                    <h2
+                      className={`${typography.titleClassName} truncate text-[15px] font-semibold leading-snug text-ink`}
                     >
-                      {place.nativeName}
-                    </span>
-                  ) : null}
+                      {place.name}
+                    </h2>
+                    {place.nativeName ? (
+                      <span
+                        lang={typography.nativeLang}
+                        className={`${typography.nativeClassName} hidden truncate text-[12px] text-ink-subtle sm:inline`}
+                      >
+                        {place.nativeName}
+                      </span>
+                    ) : null}
+                  </div>
+                  <span className="shrink-0 text-[12px] font-medium text-ink-subtle tabular-nums">
+                    {formatPriceTier(place.priceTier)}
+                  </span>
                 </div>
 
+                {/* Row 2: One-Line Preview */}
                 <p className="truncate text-[13px] leading-[1.35] text-ink-muted">
                   {place.shortPreview}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] font-semibold text-ink-muted tabular-nums">
-                  <span className="inline-flex items-center gap-1 text-ink">
-                    <MetroBadge line={place.nearestMetro.line} />
-                    <span>{place.nearestMetro.station}</span>
-                  </span>
-                  <span>·</span>
-                  <span>{formatPriceTier(place.priceTier)}</span>
-                  {place.googleRating ? (
-                    <>
-                      <span>·</span>
-                      <span className="inline-flex items-center gap-0.5 text-ink">
+                {/* Row 3: Metro + Rating (left) | Clean Status (right, zero orphan middots) */}
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[12px] font-medium text-ink-muted tabular-nums">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <span className="inline-flex min-w-0 items-center gap-1 text-ink">
+                      <MetroBadge line={place.nearestMetro.line} />
+                      <span className="truncate">
+                        {place.nearestMetro.station}
+                      </span>
+                    </span>
+                    {place.googleRating ? (
+                      <span className="inline-flex shrink-0 items-center gap-0.5 text-ink">
                         <Star
                           className="h-3 w-3 text-saffron"
                           fill="currentColor"
                         />
                         {place.googleRating.toFixed(1)}
                       </span>
-                    </>
-                  ) : null}
-                  {distanceLabel ? (
-                    <>
-                      <span>·</span>
-                      <span className="text-ink">{distanceLabel}</span>
-                    </>
-                  ) : null}
-                  <span>·</span>
+                    ) : null}
+                    {distanceLabel ? (
+                      <span className="shrink-0 text-ink-subtle">
+                        {distanceLabel}
+                      </span>
+                    ) : null}
+                  </div>
+
                   <span
-                    className={`inline-flex items-center gap-1 whitespace-nowrap ${
+                    className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-semibold ${
                       isEstimated
                         ? "text-ink-subtle"
                         : status.isOpen
@@ -220,9 +226,10 @@ export function PlaceList({
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                {/* Row 4: Quiet Category Tags */}
+                <div className="flex items-center gap-1.5 pt-0.5">
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ${
+                    className={`rounded-[6px] px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
                       place.kind === "restaurant"
                         ? "bg-tint-terracotta text-restaurant"
                         : "bg-tint-sage text-open"
@@ -230,15 +237,15 @@ export function PlaceList({
                   >
                     {tagOne}
                   </span>
-                  <span className="rounded-full bg-canvas px-2 py-0.5 text-[11px] font-semibold text-ink-muted whitespace-nowrap">
+                  <span className="rounded-[6px] bg-brief px-2 py-0.5 text-[11px] font-medium text-ink-muted whitespace-nowrap">
                     {tagTwo}
                   </span>
                 </div>
               </div>
             </button>
 
-            {/* Quick actions: Save + 1-tap Native Device Directions */}
-            <div className="flex shrink-0 flex-col gap-1.5 pt-0.5">
+            {/* Quick Actions: Exact 36x36 Aligned Column */}
+            <div className="flex shrink-0 flex-col gap-1.5">
               <button
                 type="button"
                 onClick={() => onToggleSaved(place)}
@@ -248,15 +255,15 @@ export function PlaceList({
                     : `Save ${place.name}`
                 }
                 title={saved ? "Remove from saved" : "Save spot"}
-                className={`rounded-[9px] border p-2 transition-colors ${
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-[9px] border transition-colors ${
                   saved
                     ? "border-ink bg-ink text-canvas"
                     : "border-hairline bg-canvas text-ink-muted hover:border-ink/40 hover:text-ink"
                 }`}
               >
                 <Bookmark
-                  className="h-3.5 w-3.5"
-                  strokeWidth={1.75}
+                  className="h-4 w-4"
+                  strokeWidth={1.5}
                   fill={saved ? "currentColor" : "none"}
                 />
               </button>
@@ -266,9 +273,9 @@ export function PlaceList({
                 onClick={() => onOpenMaps(place)}
                 aria-label={`Open directions for ${place.name}`}
                 title="Open device directions"
-                className="rounded-[9px] border border-hairline bg-canvas p-2 text-ink-muted transition-colors hover:border-restaurant hover:bg-tint-terracotta hover:text-restaurant"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-hairline bg-canvas text-ink-muted transition-colors hover:border-restaurant hover:bg-tint-terracotta hover:text-restaurant"
               >
-                <Navigation className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <Navigation className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </div>
           </li>

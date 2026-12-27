@@ -384,7 +384,7 @@ export function ExplorerShell({
               listScrollRef.current?.scrollTo({ top: 0, behavior: "smooth" })
             }
             aria-label="Scroll back to top"
-            className="absolute bottom-20 right-4 z-10 inline-flex items-center gap-1 rounded-full border border-hairline bg-surface px-3.5 py-2 text-[12px] font-bold text-ink shadow-[0_10px_24px_rgba(80,55,20,0.14)] hover:border-ink/40 lg:bottom-4"
+            className="absolute bottom-20 right-4 z-10 inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-hairline bg-surface px-3 text-[12.5px] font-semibold text-ink shadow-[var(--theme-shadow-elevated)] hover:border-ink/40 lg:bottom-4 whitespace-nowrap"
           >
             <ArrowUp className="h-3.5 w-3.5" strokeWidth={1.75} />
             Top
@@ -446,7 +446,7 @@ export function ExplorerShell({
             onClick={() =>
               setMobileView((current) => (current === "list" ? "map" : "list"))
             }
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-[13px] font-bold text-canvas shadow-[0_14px_34px_rgba(51,38,26,0.34)] tabular-nums whitespace-nowrap"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[13px] font-semibold text-canvas shadow-[var(--theme-shadow-floating)] tabular-nums whitespace-nowrap"
           >
             {mobileView === "list" ? (
               <>

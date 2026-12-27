@@ -1,31 +1,188 @@
 @import "tailwindcss";
 @import "maplibre-gl/dist/maplibre-gl.css";
 
+/* ==========================================================================
+   Theme Palettes — Milan (default), Dark, Sakura, Chinese Culture
+   Every theme uses one cohesive neutral ramp, 3 AA-contrast text roles,
+   one primary accent, one market secondary, and theme-matched depth.
+   ========================================================================== */
+
+:root,
+:root[data-theme="milan"] {
+  color-scheme: light;
+  --theme-canvas: #faf5ec;
+  --theme-sand: #efe1cb;
+  --theme-surface: #ffffff;
+  --theme-brief: #f3ebdd;
+  --theme-ink: #2b2118;
+  --theme-ink-muted: #5e4f40;
+  --theme-ink-subtle: #7d6d5b;
+  --theme-hairline: #e6dac7;
+  --theme-hairline-dashed: #d4c3a8;
+
+  --theme-restaurant: #bc4b26;
+  --theme-on-restaurant: #ffffff;
+  --theme-market: #586d4d;
+  --theme-on-market: #ffffff;
+  --theme-saffron: #c98a1a;
+  --theme-navigli: #456274;
+  --theme-open: #366136;
+  --theme-on-open: #ffffff;
+  --theme-closed: #a33620;
+
+  --theme-tint-terracotta: #fbf0ea;
+  --theme-tint-sage: #eef3eb;
+  --theme-tint-honey: #fbf4e2;
+  --theme-tint-navigli: #edf2f5;
+
+  --theme-overlay-dark: rgba(43, 33, 24, 0.9);
+  --theme-on-overlay-dark: #faf5ec;
+  --theme-overlay-light: rgba(255, 255, 255, 0.94);
+  --theme-backdrop: rgba(28, 21, 15, 0.56);
+
+  --theme-shadow-card: 0 2px 10px rgba(43, 33, 24, 0.05);
+  --theme-shadow-elevated: 0 12px 32px rgba(43, 33, 24, 0.1);
+  --theme-shadow-floating: 0 16px 40px rgba(43, 33, 24, 0.16);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-canvas: #141210;
+  --theme-sand: #221d19;
+  --theme-surface: #1d1a17;
+  --theme-brief: #26221e;
+  --theme-ink: #f3ece1;
+  --theme-ink-muted: #c2b6a6;
+  --theme-ink-subtle: #968a7a;
+  --theme-hairline: #322c26;
+  --theme-hairline-dashed: #473e36;
+
+  --theme-restaurant: #e3734b;
+  --theme-on-restaurant: #141210;
+  --theme-market: #8eb080;
+  --theme-on-market: #141210;
+  --theme-saffron: #eab952;
+  --theme-navigli: #7da6bd;
+  --theme-open: #7cc47f;
+  --theme-on-open: #141210;
+  --theme-closed: #f07c66;
+
+  --theme-tint-terracotta: #2d1e19;
+  --theme-tint-sage: #1c271d;
+  --theme-tint-honey: #2a2315;
+  --theme-tint-navigli: #1a242b;
+
+  --theme-overlay-dark: rgba(14, 12, 10, 0.92);
+  --theme-on-overlay-dark: #f3ece1;
+  --theme-overlay-light: rgba(29, 26, 23, 0.94);
+  --theme-backdrop: rgba(0, 0, 0, 0.72);
+
+  --theme-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03);
+  --theme-shadow-elevated: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --theme-shadow-floating: 0 20px 48px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="sakura"] {
+  color-scheme: light;
+  --theme-canvas: #fbf5f6;
+  --theme-sand: #f2dce2;
+  --theme-surface: #ffffff;
+  --theme-brief: #f5e9ec;
+  --theme-ink: #2b1b22;
+  --theme-ink-muted: #614953;
+  --theme-ink-subtle: #836772;
+  --theme-hairline: #ebd8de;
+  --theme-hairline-dashed: #d8bac4;
+
+  --theme-restaurant: #ba3d62;
+  --theme-on-restaurant: #ffffff;
+  --theme-market: #507054;
+  --theme-on-market: #ffffff;
+  --theme-saffron: #c98a24;
+  --theme-navigli: #4d677c;
+  --theme-open: #366842;
+  --theme-on-open: #ffffff;
+  --theme-closed: #af3049;
+
+  --theme-tint-terracotta: #fceef2;
+  --theme-tint-sage: #edf4ee;
+  --theme-tint-honey: #fcf5e4;
+  --theme-tint-navigli: #eef3f7;
+
+  --theme-overlay-dark: rgba(43, 27, 34, 0.9);
+  --theme-on-overlay-dark: #fbf5f6;
+  --theme-overlay-light: rgba(255, 255, 255, 0.94);
+  --theme-backdrop: rgba(43, 27, 34, 0.52);
+
+  --theme-shadow-card: 0 2px 10px rgba(43, 27, 34, 0.05);
+  --theme-shadow-elevated: 0 12px 32px rgba(43, 27, 34, 0.1);
+  --theme-shadow-floating: 0 16px 40px rgba(43, 27, 34, 0.15);
+}
+
+:root[data-theme="chinese"] {
+  color-scheme: light;
+  --theme-canvas: #f8f2e6;
+  --theme-sand: #eae0cc;
+  --theme-surface: #fffdf9;
+  --theme-brief: #efe6d5;
+  --theme-ink: #1e1b18;
+  --theme-ink-muted: #544b41;
+  --theme-ink-subtle: #75695c;
+  --theme-hairline: #e2d6c1;
+  --theme-hairline-dashed: #cdbe9f;
+
+  --theme-restaurant: #b52b27;
+  --theme-on-restaurant: #fffdf9;
+  --theme-market: #2c6b5e;
+  --theme-on-market: #fffdf9;
+  --theme-saffron: #b88418;
+  --theme-navigli: #3c5c6e;
+  --theme-open: #276852;
+  --theme-on-open: #fffdf9;
+  --theme-closed: #a1221e;
+
+  --theme-tint-terracotta: #fbeceb;
+  --theme-tint-sage: #e8f3f0;
+  --theme-tint-honey: #faf2df;
+  --theme-tint-navigli: #ebf2f5;
+
+  --theme-overlay-dark: rgba(30, 27, 24, 0.9);
+  --theme-on-overlay-dark: #f8f2e6;
+  --theme-overlay-light: rgba(255, 253, 249, 0.95);
+  --theme-backdrop: rgba(24, 20, 16, 0.56);
+
+  --theme-shadow-card: 0 2px 10px rgba(30, 27, 24, 0.05);
+  --theme-shadow-elevated: 0 12px 32px rgba(30, 27, 24, 0.1);
+  --theme-shadow-floating: 0 16px 40px rgba(30, 27, 24, 0.16);
+}
+
 @theme inline {
-  /* Vertical Suite (Slotwise) warm tactile palette adapted for Milano Asia */
-  --color-canvas: #faf3e8;
-  --color-sand: #f1e2cc;
-  --color-surface: #ffffff;
-  --color-brief: #f5ecdd;
-  --color-ink: #33261a;
-  --color-ink-muted: #6b5a48;
-  --color-ink-subtle: #a08b72;
-  --color-hairline: #e8dac4;
-  --color-hairline-dashed: #d9c9af;
+  --color-canvas: var(--theme-canvas);
+  --color-sand: var(--theme-sand);
+  --color-surface: var(--theme-surface);
+  --color-brief: var(--theme-brief);
+  --color-ink: var(--theme-ink);
+  --color-ink-muted: var(--theme-ink-muted);
+  --color-ink-subtle: var(--theme-ink-subtle);
+  --color-hairline: var(--theme-hairline);
+  --color-hairline-dashed: var(--theme-hairline-dashed);
 
-  --color-restaurant: #c4552d;
-  --color-market: #7c8b6f;
-  --color-saffron: #e8b84b;
-  --color-navigli: #4e6b7c;
-  --color-open: #4a6a46;
-  --color-closed: #a63c22;
+  --color-restaurant: var(--theme-restaurant);
+  --color-on-restaurant: var(--theme-on-restaurant);
+  --color-market: var(--theme-market);
+  --color-on-market: var(--theme-on-market);
+  --color-saffron: var(--theme-saffron);
+  --color-navigli: var(--theme-navigli);
+  --color-open: var(--theme-open);
+  --color-on-open: var(--theme-on-open);
+  --color-closed: var(--theme-closed);
 
-  --color-tint-terracotta: #fbf0ea;
-  --color-tint-sage: #f1f4ee;
-  --color-tint-jade: #f1f4ee;
-  --color-tint-honey: #fdf7e7;
-  --color-tint-saffron: #fdf7e7;
-  --color-tint-navigli: #eef3f6;
+  --color-tint-terracotta: var(--theme-tint-terracotta);
+  --color-tint-sage: var(--theme-tint-sage);
+  --color-tint-jade: var(--theme-tint-sage);
+  --color-tint-honey: var(--theme-tint-honey);
+  --color-tint-saffron: var(--theme-tint-honey);
+  --color-tint-navigli: var(--theme-tint-navigli);
 
   --font-sans: var(--font-outfit), var(--font-dm-sans), "Outfit", "DM Sans",
     "PingFang SC", "Hiragino Sans", var(--font-noto-sans-kr), ui-sans-serif,
@@ -49,8 +206,8 @@
 @layer base {
   html,
   body {
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: var(--theme-canvas);
+    color: var(--theme-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -62,13 +219,13 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-restaurant);
+    outline: 2px solid var(--theme-restaurant);
     outline-offset: 2px;
   }
 }
 
 /* ==========================================================================
-   Restrained Transitions & Entrance Motion (Vertical Suite Craft)
+   Restrained Transitions & Entrance Motion
    ========================================================================== */
 @keyframes fadeIn {
   from {
@@ -91,7 +248,7 @@
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
@@ -106,14 +263,14 @@
   }
   to {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 6px, 0);
   }
 }
 
 @keyframes zoomIn {
   from {
     opacity: 0;
-    transform: scale(0.96) translate3d(0, 6px, 0);
+    transform: scale(0.97) translate3d(0, 4px, 0);
   }
   to {
     opacity: 1;
@@ -128,32 +285,32 @@
   }
   to {
     opacity: 0;
-    transform: scale(0.97) translate3d(0, 6px, 0);
+    transform: scale(0.98) translate3d(0, 4px, 0);
   }
 }
 
 .animate-fade-in {
-  animation: fadeIn 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: fadeIn 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .animate-fade-out {
-  animation: fadeOut 150ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: fadeOut 140ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 .animate-fade-in-up {
-  animation: fadeInUp 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: fadeInUp 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .animate-fade-out-down {
-  animation: fadeOutDown 160ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: fadeOutDown 150ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 .animate-zoom-in {
-  animation: zoomIn 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: zoomIn 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .animate-zoom-out {
-  animation: zoomOut 150ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: zoomOut 140ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -177,15 +334,15 @@
 }
 
 .maplibregl-ctrl-attrib {
-  background-color: rgba(255, 255, 255, 0.92) !important;
-  color: #6b5a48 !important;
+  background-color: var(--theme-overlay-light) !important;
+  color: var(--theme-ink-muted) !important;
   font-family: var(--font-sans) !important;
-  font-size: 10px !important;
-  border-top: 1px solid #e8dac4;
-  border-left: 1px solid #e8dac4;
+  font-size: 11px !important;
+  border-top: 1px solid var(--theme-hairline);
+  border-left: 1px solid var(--theme-hairline);
   border-radius: 10px 0 0 0 !important;
 }
 
 .maplibregl-ctrl-attrib a {
-  color: #33261a !important;
+  color: var(--theme-ink) !important;
 }

@@ -1,3 +1,5 @@
+import { ThemeProvider } from "@/features/theme/ThemeProvider";
+import { THEME_IDS, THEME_STORAGE_KEY } from "@/features/theme/themeConfig";
 import type { Metadata, Viewport } from "next";
 import {
   DM_Sans,
@@ -12,7 +14,7 @@ import "./globals.css";
 
 const outfit = Outfit({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-outfit",
   display: "swap",
 });
@@ -62,10 +64,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FAF3E8",
+  themeColor: "#FAF5EC",
   width: "device-width",
   initialScale: 1,
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var k=${JSON.stringify(THEME_STORAGE_KEY)};var v=localStorage.getItem(k);var ok=${JSON.stringify(THEME_IDS)};if(v&&ok.indexOf(v)!==-1){document.documentElement.dataset.theme=v;}else{document.documentElement.dataset.theme="milan";}}catch(e){document.documentElement.dataset.theme="milan";}})();`;
 
 interface RootLayoutProps {
   children: ReactNode;
@@ -75,10 +79,16 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html
       lang="en"
+      data-theme="milan"
+      suppressHydrationWarning
       className={`${outfit.variable} ${dmSans.variable} ${ibmPlexMono.variable} ${notoSerifSc.variable} ${shipporiMincho.variable} ${notoSansKr.variable}`}
     >
+      <head>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: Static zero-FOUC theme bootstrap using constant JSON-serialized keys */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-dvh bg-canvas text-ink font-sans antialiased selection:bg-ink selection:text-canvas">
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

@@ -12,7 +12,7 @@ export function FieldBriefBox({ place }: FieldBriefBoxProps) {
   return (
     <section
       aria-label="Field brief"
-      className="rounded-[18px] border border-hairline bg-surface p-5 shadow-[0_8px_24px_rgba(80,55,20,0.06)]"
+      className="rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)]"
     >
       <div className="mb-3 flex items-center justify-between gap-2 border-b border-hairline pb-3">
         <div className="flex items-center gap-2">
@@ -22,22 +22,22 @@ export function FieldBriefBox({ place }: FieldBriefBoxProps) {
               isRestaurant ? "bg-restaurant" : "bg-market"
             }`}
           />
-          <h2 className="text-[14px] font-extrabold text-ink whitespace-nowrap">
+          <h2 className="text-[14px] font-semibold text-ink whitespace-nowrap">
             What to know
           </h2>
         </div>
-        <span className="text-[12px] font-semibold text-ink-subtle whitespace-nowrap tabular-nums">
+        <span className="text-[12px] font-medium text-ink-subtle whitespace-nowrap tabular-nums">
           Checked {place.lastVerified}
         </span>
       </div>
 
-      <p className="text-[14.5px] leading-[1.6] text-ink-muted">
+      <p className="text-[14px] leading-[1.6] text-ink-muted">
         {place.fieldBrief.summary}
       </p>
 
       <div className="mt-4 grid grid-cols-1 gap-4 border-t border-hairline pt-4 sm:grid-cols-2">
         <div>
-          <h3 className="mb-2 text-[12.5px] font-extrabold text-ink">
+          <h3 className="mb-2 text-[12.5px] font-semibold text-ink">
             {highlightsLabel}
           </h3>
           <ul className="space-y-1.5">
@@ -59,7 +59,7 @@ export function FieldBriefBox({ place }: FieldBriefBoxProps) {
         </div>
 
         <div>
-          <h3 className="mb-2 text-[12.5px] font-extrabold text-ink">
+          <h3 className="mb-2 text-[12.5px] font-semibold text-ink">
             Good to know
           </h3>
           <ul className="space-y-1.5">

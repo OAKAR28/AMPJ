@@ -18,6 +18,7 @@ import { getPlaceTypography } from "@/domain/services/placeTypography";
 import { MetroBadge } from "@/features/directory/MetroBadge";
 import { SuggestPlaceModal } from "@/features/feedback/SuggestPlaceModal";
 import { openNativeDirections } from "@/features/map-launcher/openNativeDirections";
+import { ThemeSwitcher } from "@/features/theme/ThemeSwitcher";
 import {
   ArrowRight,
   Clock,
@@ -130,12 +131,12 @@ const QUICK_PILLS = [
     icon: ShoppingBasket,
   },
   {
-    label: "Ramen & noodles",
+    label: "Ramen",
     href: "/explore?kind=restaurant&cuisine=ramen",
     icon: UtensilsCrossed,
   },
   {
-    label: "Open right now",
+    label: "Open now",
     href: "/explore?openNow=1",
     icon: Clock,
   },
@@ -203,7 +204,6 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
 
       const status = evaluateOpeningStatus(place.openingHours, nowUtc);
       statusMap.set(place.id, status);
-      const isVerifiedOpen = status.isOpen && place.hoursSource !== "estimated";
       if (status.isOpen) {
         openNow += 1;
       }
@@ -220,7 +220,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
       } else {
         current.markets += 1;
       }
-      if (isVerifiedOpen || status.isOpen) {
+      if (status.isOpen) {
         current.open += 1;
       }
       countsByZone.set(place.zone, current);
@@ -308,104 +308,112 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
   }
 
   const heroBoardZones = zoneSummaries.slice(0, 6);
+  const maxBoardCount = Math.max(
+    1,
+    ...heroBoardZones.map((item) => item.count),
+  );
   const spotlightStatus = spotlightPlace
     ? statusById.get(spotlightPlace.id)
     : null;
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-canvas text-ink">
-      {/* Vertical Suite Hero Surface with Soft Organic Sand Circle */}
+      {/* Hero Surface */}
       <div className="relative overflow-hidden border-b border-hairline">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-28 -top-28 h-[300px] w-[300px] rounded-full bg-sand sm:-right-32 sm:-top-32 sm:h-[420px] sm:w-[420px] lg:-right-36 lg:-top-40 lg:h-[480px] lg:w-[480px]"
+          className="pointer-events-none absolute -right-24 -top-24 h-[280px] w-[280px] rounded-full bg-sand sm:-right-28 sm:-top-28 sm:h-[380px] sm:w-[380px] lg:-right-32 lg:-top-36 lg:h-[440px] lg:w-[440px]"
         />
 
-        {/* Airy Flat Navigation Header */}
-        <header className="relative z-20 mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-6 sm:px-8">
+        {/* Quiet Single-Row Navigation Header */}
+        <header className="relative z-30 mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 text-[21px] font-extrabold tracking-[-0.02em] text-ink"
+            className="inline-flex shrink-0 items-center gap-2 text-[19px] font-bold tracking-[-0.02em] text-ink whitespace-nowrap"
           >
             <span
               aria-hidden="true"
-              className="h-3.5 w-3.5 rounded-full bg-restaurant"
+              className="h-3 w-3 shrink-0 rounded-full bg-restaurant"
             />
             milano asia
           </Link>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-7 text-[14.5px] font-semibold text-ink-muted md:flex"
+            className="hidden items-center gap-7 text-[14px] font-medium text-ink-muted lg:flex"
           >
-            <Link href="/explore" className="transition-colors hover:text-ink">
+            <Link
+              href="/explore"
+              className="transition-colors hover:text-ink whitespace-nowrap"
+            >
               Explore map
             </Link>
             <Link
               href="/explore?zone=paolo-sarpi"
-              className="transition-colors hover:text-ink"
+              className="transition-colors hover:text-ink whitespace-nowrap"
             >
               Paolo Sarpi
             </Link>
             <Link
               href="/explore?kind=market"
-              className="transition-colors hover:text-ink"
+              className="transition-colors hover:text-ink whitespace-nowrap tabular-nums"
             >
               Markets ({marketCount})
             </Link>
             <Link
               href="/explore?openNow=1"
-              className="transition-colors hover:text-ink"
+              className="transition-colors hover:text-ink whitespace-nowrap tabular-nums"
             >
               Open now ({openNowCount})
             </Link>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2.5">
+            <ThemeSwitcher compact />
             <button
               type="button"
               onClick={() => setSuggestOpen(true)}
-              className="hidden text-[14px] font-semibold text-ink-muted transition-colors hover:text-ink sm:inline-flex"
+              className="hidden h-9 items-center px-2.5 text-[14px] font-medium text-ink-muted transition-colors hover:text-ink whitespace-nowrap sm:inline-flex"
             >
               Add a spot
             </button>
             <Link
               href="/explore"
-              className="rounded-[12px] bg-ink px-5 py-2.5 text-[14px] font-bold text-canvas transition-colors hover:bg-ink/90"
+              className="inline-flex h-9 items-center rounded-[10px] bg-ink px-4 text-[13.5px] font-semibold text-canvas transition-colors hover:opacity-90 whitespace-nowrap"
             >
               Open map
             </Link>
           </div>
         </header>
 
-        {/* Asymmetric Vertical Suite Hero */}
-        <section className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-5 pb-16 pt-4 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:pb-20 lg:pt-6">
-          {/* Left Column: Bold Geometric Display + Curved Underline + Pills + Search */}
+        {/* Balanced Asymmetric Split Hero */}
+        <section className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 pb-16 pt-6 sm:px-8 lg:grid-cols-[1.08fr_1fr] lg:gap-12 lg:pb-20 lg:pt-8">
+          {/* Left Column */}
           <div className="animate-fade-in-up space-y-6">
-            <p className="text-[12px] font-extrabold uppercase tracking-[0.2em] text-restaurant">
+            <p className="text-[13.5px] font-semibold text-restaurant">
               Asian kitchens &amp; markets in Milan
             </p>
 
-            <h1 className="text-[46px] font-extrabold leading-[1.02] tracking-[-0.03em] text-ink sm:text-[62px] lg:text-[68px]">
+            <h1 className="text-[42px] font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[54px] lg:text-[62px]">
               The{" "}
-              <span className="relative inline-block">
+              <span className="relative inline-block pb-1">
                 Asian guide
                 <span
                   aria-hidden="true"
-                  className="absolute -bottom-2 left-0 right-0"
+                  className="pointer-events-none absolute -bottom-1 left-0 right-0"
                 >
                   <svg
                     aria-hidden="true"
                     width="100%"
-                    height="12"
-                    viewBox="0 0 200 12"
+                    height="10"
+                    viewBox="0 0 200 10"
                     preserveAspectRatio="none"
                   >
                     <path
-                      d="M2 8 C 40 2, 80 11, 120 6 S 180 3, 198 7"
+                      d="M2 7 C 44 2, 92 9, 136 5 S 182 3, 198 6"
                       fill="none"
-                      stroke="#C4552D"
-                      strokeWidth="4"
+                      stroke="var(--theme-restaurant)"
+                      strokeWidth="3.5"
                       strokeLinecap="round"
                     />
                   </svg>
@@ -414,24 +422,24 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
               Milan deserved
             </h1>
 
-            <p className="max-w-[460px] text-[16.5px] leading-[1.6] text-ink-muted">
+            <p className="max-w-[460px] text-[16px] leading-[1.6] text-ink-muted">
               {restaurantCount} Asian restaurants and {marketCount} dedicated
               Asian supermarkets across Milan — zero non-Asian clutter, verified
               hours, and one-tap device directions.
             </p>
 
-            {/* Clean White Rounded Pill Shortcuts */}
-            <div className="flex flex-wrap gap-2.5">
+            {/* Quick Shortcut Pills (Balanced Single Row on Desktop, 2x2 on Mobile) */}
+            <div className="flex flex-wrap gap-2">
               {QUICK_PILLS.map((pill) => {
                 const Icon = pill.icon;
                 return (
                   <Link
                     key={pill.label}
                     href={pill.href}
-                    className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-4 py-2 text-[13px] font-bold text-ink-muted transition-colors hover:border-ink/40 hover:text-ink"
+                    className="inline-flex h-9 items-center gap-2 rounded-[10px] border border-hairline bg-surface px-3.5 text-[13px] font-medium text-ink-muted transition-colors hover:border-ink/40 hover:text-ink whitespace-nowrap"
                   >
                     <Icon
-                      className="h-4 w-4 text-ink-subtle"
+                      className="h-4 w-4 shrink-0 text-ink-muted"
                       strokeWidth={1.5}
                     />
                     {pill.label}
@@ -440,34 +448,34 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
               })}
             </div>
 
-            {/* Dual Vertical Suite CTA Row */}
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            {/* Matched-Height Primary & Secondary Actions */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/explore"
-                className="inline-flex items-center gap-2 rounded-[12px] bg-restaurant px-6 py-3.5 text-[15px] font-extrabold text-surface transition-colors hover:bg-restaurant/90"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-restaurant px-5 text-[14.5px] font-semibold text-on-restaurant transition-opacity hover:opacity-90 whitespace-nowrap"
               >
-                <Compass className="h-4 w-4" strokeWidth={1.75} />
+                <Compass className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                 Explore live map
               </Link>
               <button
                 type="button"
                 onClick={() => setSuggestOpen(true)}
-                className="inline-flex items-center gap-2 rounded-[12px] border-[1.5px] border-ink bg-transparent px-5 py-3.5 text-[14px] font-bold text-ink transition-colors hover:bg-sand/60"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-hairline-dashed bg-surface px-5 text-[14.5px] font-semibold text-ink transition-colors hover:border-ink hover:bg-brief whitespace-nowrap"
               >
-                <Plus className="h-4 w-4" strokeWidth={1.75} />
+                <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                 Suggest a spot
               </button>
             </div>
 
-            {/* Instant Search Input */}
+            {/* Instant Search Bar */}
             <div ref={searchBoxRef} className="relative z-30 max-w-lg pt-1">
               <form
                 onSubmit={handleHeroSearch}
-                className="flex items-center gap-2 rounded-[14px] border border-hairline bg-surface p-1.5 shadow-[0_12px_30px_rgba(80,55,20,0.08)] focus-within:border-ink"
+                className="flex items-center gap-2 rounded-[12px] border border-hairline bg-surface p-1.5 shadow-[var(--theme-shadow-card)] focus-within:border-ink"
               >
                 <Search
                   aria-hidden="true"
-                  className="ml-3 h-4 w-4 shrink-0 text-ink-subtle"
+                  className="ml-2.5 h-4 w-4 shrink-0 text-ink-muted"
                   strokeWidth={1.5}
                 />
                 <input
@@ -482,28 +490,28 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                   }}
                   placeholder="Search ramen, Sichuan, Kathay, or Via Paolo Sarpi"
                   aria-label="Search Milan Asian restaurants and markets"
-                  className="w-full min-w-0 bg-transparent px-1 py-2 text-[14.5px] text-ink placeholder:text-ink-subtle focus:outline-none"
+                  className="w-full min-w-0 bg-transparent px-1 py-2 text-[14px] text-ink placeholder:text-ink-subtle focus:outline-none"
                 />
                 {searchQuery.length > 0 ? (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label="Clear search"
-                    className="rounded-full p-1.5 text-ink-subtle hover:bg-brief hover:text-ink"
+                    className="rounded-[8px] p-1.5 text-ink-muted hover:bg-brief hover:text-ink"
                   >
                     <X className="h-4 w-4" strokeWidth={1.5} />
                   </button>
                 ) : null}
                 <button
                   type="submit"
-                  className="shrink-0 rounded-[10px] bg-ink px-4 py-2.5 text-[13px] font-bold text-canvas transition-colors hover:bg-ink/90"
+                  className="inline-flex h-9 shrink-0 items-center rounded-[8px] bg-ink px-4 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90 whitespace-nowrap"
                 >
                   Search
                 </button>
               </form>
 
               {searchFocused && searchQuery.trim().length >= 2 ? (
-                <div className="animate-fade-in-up absolute left-0 right-0 top-[calc(100%+8px)] overflow-hidden rounded-[16px] border border-hairline bg-surface shadow-[0_20px_44px_rgba(80,55,20,0.16)]">
+                <div className="animate-fade-in-up absolute left-0 right-0 top-[calc(100%+8px)] overflow-hidden rounded-[14px] border border-hairline bg-surface shadow-[var(--theme-shadow-floating)]">
                   {instantMatches.top.length > 0 ? (
                     <>
                       <ul className="divide-y divide-hairline">
@@ -527,7 +535,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                                     }`}
                                   />
                                   <div className="min-w-0">
-                                    <p className="truncate text-[14px] font-bold text-ink">
+                                    <p className="truncate text-[14px] font-semibold text-ink">
                                       {match.name}
                                     </p>
                                     <p className="truncate text-[12.5px] text-ink-muted">
@@ -539,7 +547,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                                 </div>
                                 {status ? (
                                   <span
-                                    className={`shrink-0 text-[12px] font-bold ${
+                                    className={`shrink-0 text-[12px] font-semibold whitespace-nowrap ${
                                       estimated
                                         ? "text-ink-subtle"
                                         : status.isOpen
@@ -562,14 +570,14 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                       <Link
                         href={`/explore?q=${encodeURIComponent(searchQuery.trim())}`}
                         onClick={() => setSearchFocused(false)}
-                        className="flex items-center justify-between border-t border-hairline bg-brief px-4 py-3 text-[13px] font-bold text-ink transition-colors hover:bg-sand/70"
+                        className="flex items-center justify-between border-t border-hairline bg-brief px-4 py-3 text-[13px] font-semibold text-ink transition-colors hover:bg-sand"
                       >
                         <span>
                           See all {instantMatches.total}{" "}
                           {instantMatches.total === 1 ? "match" : "matches"} on
                           map
                         </span>
-                        <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                        <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
                       </Link>
                     </>
                   ) : (
@@ -583,103 +591,123 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
             </div>
           </div>
 
-          {/* Right Column: Vertical Suite Layered Product Card Stack */}
-          <div className="relative pt-2 pb-4 lg:pt-24 lg:pb-16">
-            {/* Top-right floating speech bubble with live Milan spot */}
-            {spotlightPlace ? (
-              <Link
-                href={`/place/${spotlightPlace.slug}`}
-                className="relative z-20 mb-4 ml-auto block max-w-[300px] rounded-[16px_16px_4px_16px] border border-hairline/80 bg-surface px-4 py-3 text-[13px] leading-snug text-ink shadow-[0_12px_30px_rgba(80,55,20,0.16)] transition-transform hover:-translate-y-0.5 lg:absolute lg:right-0 lg:top-0 lg:mb-0"
-              >
-                <p className="text-ink">
-                  Tonight:{" "}
-                  <strong className="font-bold">{spotlightPlace.name}</strong> —{" "}
-                  {spotlightPlace.address.split(",")[0]}
-                  {spotlightStatus?.isOpen ? " · Open now" : ""}
+          {/* Right Column: Unified Architectural District Board */}
+          <div className="relative z-10 overflow-hidden rounded-[18px] border border-hairline bg-surface shadow-[var(--theme-shadow-elevated)]">
+            {/* Header Strip */}
+            <div className="flex items-center justify-between gap-3 border-b border-hairline px-5 py-4 sm:px-6">
+              <div>
+                <h2 className="text-[16px] font-semibold text-ink">
+                  Milan by district
+                </h2>
+                <p className="mt-0.5 text-[12.5px] text-ink-subtle tabular-nums">
+                  Milan {milanTime} · {places.length} verified spots
                 </p>
-                <p className="mt-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">
-                  {ZONE_LABELS[spotlightPlace.zone]} · Asian-only verified
-                </p>
-              </Link>
-            ) : null}
-
-            {/* Main Elevated White District Schedule Card */}
-            <div className="relative z-10 rounded-[18px] bg-surface p-5 shadow-[0_24px_54px_rgba(80,55,20,0.14)] sm:p-6">
-              <div className="mb-4 flex items-baseline justify-between gap-2">
-                <span className="text-[17px] font-extrabold text-ink">
-                  Milan today · By district
-                </span>
-                <span className="text-[12px] font-medium text-ink-subtle tabular-nums">
-                  {places.length} spots · {openNowCount} open
-                </span>
               </div>
+              <Link
+                href="/explore?openNow=1"
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] bg-tint-sage px-3 text-[12.5px] font-semibold text-open transition-opacity hover:opacity-85 tabular-nums whitespace-nowrap"
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 shrink-0 rounded-full bg-open"
+                />
+                {openNowCount} open now
+              </Link>
+            </div>
 
-              {/* 6-column Vertical Suite color-block neighborhood board */}
-              <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-6">
+            {/* Proportional 6-District Bar Chart Aligned on One Baseline */}
+            <div className="px-5 py-5 sm:px-6">
+              <div className="grid grid-cols-6 gap-2 sm:gap-3">
                 {heroBoardZones.map((item) => {
-                  const restBlocks = Math.max(
-                    1,
-                    Math.min(2, Math.ceil(item.restaurantCount / 14)),
+                  const totalPx = Math.max(
+                    24,
+                    Math.round(Math.sqrt(item.count / maxBoardCount) * 108),
                   );
-                  const hasMarkets = item.marketCount > 0;
-                  const hasManyOpen = item.openCount >= 5;
+                  const marketPx =
+                    item.marketCount > 0
+                      ? Math.max(
+                          8,
+                          Math.round((item.marketCount / item.count) * totalPx),
+                        )
+                      : 0;
+                  const restaurantPx = Math.max(10, totalPx - marketPx);
+
                   return (
                     <Link
                       key={item.zone}
                       href={`/explore?zone=${item.zone}`}
                       title={`${ZONE_LABELS[item.zone]}: ${item.restaurantCount} restaurants, ${item.marketCount} markets`}
-                      className="group flex flex-col gap-1.5 rounded-[10px] p-1 transition-colors hover:bg-canvas"
+                      className="group flex flex-col items-center rounded-[10px] p-1.5 transition-colors hover:bg-canvas"
                     >
-                      <div className="text-center text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-ink-subtle group-hover:text-ink">
-                        {item.shortLabel}
+                      <div className="flex h-[116px] w-full flex-col justify-end gap-1">
+                        {marketPx > 0 ? (
+                          <div
+                            className="w-full rounded-[6px] bg-market"
+                            style={{ height: `${marketPx}px` }}
+                          />
+                        ) : null}
+                        <div
+                          className="w-full rounded-[6px] bg-restaurant"
+                          style={{ height: `${restaurantPx}px` }}
+                        />
                       </div>
-                      <div className="h-[26px] rounded-[7px] bg-restaurant opacity-92" />
-                      {hasMarkets ? (
-                        <div className="h-[16px] rounded-[7px] bg-market opacity-92" />
-                      ) : null}
-                      {hasManyOpen ? (
-                        <div className="h-[16px] rounded-[7px] bg-saffron opacity-92" />
-                      ) : null}
-                      {restBlocks > 1 ? (
-                        <div className="h-[22px] rounded-[7px] bg-restaurant/85" />
-                      ) : null}
-                      <div className="flex h-[18px] items-center justify-center rounded-[7px] border-[1.5px] border-dashed border-hairline-dashed text-[10px] font-bold text-ink-subtle tabular-nums">
+
+                      <span className="mt-2.5 text-[13px] font-semibold text-ink tabular-nums">
                         {item.count}
-                      </div>
+                      </span>
+                      <span className="mt-0.5 text-[11.5px] font-medium text-ink-muted group-hover:text-ink">
+                        {item.shortLabel}
+                      </span>
                     </Link>
                   );
                 })}
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-end gap-4 border-t border-hairline pt-3 text-[12px] font-semibold text-ink-muted">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-restaurant" />
-                  Restaurants ({restaurantCount})
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-market" />
-                  Markets ({marketCount})
-                </span>
+              {/* Clean Legend */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-3.5 text-[12px] font-medium text-ink-muted tabular-nums">
+                <div className="flex items-center gap-4">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-restaurant" />
+                    Restaurants ({restaurantCount})
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-market" />
+                    Markets ({marketCount})
+                  </span>
+                </div>
+                <span className="text-ink-subtle">Asian-only catalog</span>
               </div>
             </div>
 
-            {/* Bottom-left Dark Espresso Floating Callout */}
-            <div className="relative z-20 mt-4 flex items-center justify-between gap-4 rounded-[14px] bg-ink px-4 py-3.5 text-canvas shadow-[0_16px_40px_rgba(51,38,26,0.32)] sm:inline-flex lg:absolute lg:-bottom-2 lg:-left-6 lg:mt-0">
-              <div>
-                <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-canvas/70 tabular-nums">
-                  Milan time · {milanTime}
-                </p>
-                <p className="text-[18px] font-extrabold tabular-nums">
-                  {openNowCount} spots open
-                </p>
+            {/* Integrated Tonight Spotlight Footer */}
+            {spotlightPlace ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline bg-brief px-5 py-4 sm:px-6">
+                <Link
+                  href={`/place/${spotlightPlace.slug}`}
+                  className="group min-w-0 flex-1"
+                >
+                  <p className="text-[12px] font-medium text-ink-subtle">
+                    Tonight in {ZONE_LABELS[spotlightPlace.zone]}
+                    {spotlightStatus?.isOpen ? " · Open now" : ""}
+                  </p>
+                  <p className="mt-0.5 truncate text-[14.5px] font-semibold text-ink transition-colors group-hover:text-restaurant">
+                    {spotlightPlace.name}
+                    <span className="font-normal text-ink-muted">
+                      {" "}
+                      — {spotlightPlace.address.split(",")[0]}
+                    </span>
+                  </p>
+                </Link>
+
+                <Link
+                  href="/explore?openNow=1"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-ink px-3.5 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90 whitespace-nowrap"
+                >
+                  See open
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </Link>
               </div>
-              <Link
-                href="/explore?openNow=1"
-                className="rounded-[9px] bg-restaurant px-3.5 py-2 text-[12.5px] font-extrabold text-surface transition-colors hover:bg-restaurant/90 whitespace-nowrap"
-              >
-                See open →
-              </Link>
-            </div>
+            ) : null}
           </div>
         </section>
       </div>
@@ -693,20 +721,20 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-[12px] font-extrabold uppercase tracking-[0.18em] text-restaurant">
+                <p className="text-[13px] font-semibold text-restaurant">
                   Milan by district
                 </p>
-                <h2 className="mt-1 text-[30px] font-extrabold tracking-[-0.025em] text-ink sm:text-[36px]">
+                <h2 className="mt-1 text-[28px] font-bold tracking-[-0.025em] text-ink sm:text-[32px]">
                   Jump straight into a neighborhood
                 </h2>
               </div>
 
               <Link
                 href="/explore"
-                className="inline-flex items-center gap-1.5 text-[14px] font-bold text-ink transition-colors hover:text-restaurant"
+                className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink transition-colors hover:text-restaurant whitespace-nowrap"
               >
                 View all {places.length} spots
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
               </Link>
             </div>
 
@@ -715,17 +743,17 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                 <Link
                   key={item.zone}
                   href={`/explore?zone=${item.zone}`}
-                  className="group flex flex-col justify-between rounded-[18px] border border-hairline bg-surface p-5 transition-colors hover:border-ink/40"
+                  className="group flex flex-col justify-between rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)] transition-colors hover:border-ink/40"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <MetroBadge line={item.metroLine} size="md" />
-                      <span className="rounded-full bg-canvas px-2.5 py-0.5 text-[12px] font-bold text-ink-muted tabular-nums">
+                      <span className="text-[12.5px] font-medium text-ink-subtle tabular-nums">
                         {item.count} spots
                       </span>
                     </div>
 
-                    <h3 className="mt-3.5 text-[20px] font-extrabold tracking-[-0.02em] text-ink transition-colors group-hover:text-restaurant">
+                    <h3 className="mt-3.5 text-[18px] font-semibold tracking-[-0.015em] text-ink transition-colors group-hover:text-restaurant">
                       {ZONE_LABELS[item.zone]}
                     </h3>
                     <p className="mt-1.5 text-[13.5px] leading-[1.55] text-ink-muted">
@@ -733,14 +761,14 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                     </p>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3 text-[12.5px] font-semibold text-ink-subtle tabular-nums">
+                  <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3 text-[12.5px] font-medium text-ink-subtle tabular-nums">
                     <span>
                       {item.restaurantCount} kitchens · {item.marketCount}{" "}
                       markets
                     </span>
                     <ArrowRight
-                      className="h-4 w-4 text-ink transition-transform group-hover:translate-x-0.5"
-                      strokeWidth={1.75}
+                      className="h-4 w-4 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink"
+                      strokeWidth={1.5}
                     />
                   </div>
                 </Link>
@@ -757,20 +785,20 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-[12px] font-extrabold uppercase tracking-[0.18em] text-market">
+                <p className="text-[13px] font-semibold text-market">
                   Paolo Sarpi staples
                 </p>
-                <h2 className="mt-1 text-[30px] font-extrabold tracking-[-0.025em] text-ink sm:text-[36px]">
+                <h2 className="mt-1 text-[28px] font-bold tracking-[-0.025em] text-ink sm:text-[32px]">
                   Six reliable stops to start with
                 </h2>
               </div>
 
               <Link
                 href="/explore?zone=paolo-sarpi"
-                className="inline-flex items-center gap-1.5 text-[14px] font-bold text-ink transition-colors hover:text-restaurant"
+                className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink transition-colors hover:text-restaurant whitespace-nowrap"
               >
                 All Chinatown spots
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
               </Link>
             </div>
 
@@ -793,23 +821,25 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                 return (
                   <article
                     key={place.id}
-                    className="flex flex-col overflow-hidden rounded-[18px] border border-hairline bg-surface shadow-[0_8px_24px_rgba(80,55,20,0.06)]"
+                    className="flex flex-col overflow-hidden rounded-[16px] border border-hairline bg-surface shadow-[var(--theme-shadow-card)] transition-colors hover:border-ink/35"
                   >
                     <Link
                       href={`/place/${place.slug}`}
-                      className="relative block h-[176px] overflow-hidden bg-brief"
+                      className="relative block h-[180px] overflow-hidden bg-brief"
                     >
                       {place.thumbnailUrl ? (
                         <img
                           src={place.thumbnailUrl}
                           alt={place.name}
                           loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                          className="h-full w-full object-cover"
                         />
                       ) : null}
                       <span
-                        className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-bold text-surface ${
-                          isRestaurant ? "bg-restaurant" : "bg-market"
+                        className={`absolute left-3 top-3 inline-flex items-center rounded-[8px] px-2.5 py-1 text-[11.5px] font-semibold ${
+                          isRestaurant
+                            ? "bg-restaurant text-on-restaurant"
+                            : "bg-market text-on-market"
                         }`}
                       >
                         {categoryLabel}
@@ -817,12 +847,12 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
 
                       {status ? (
                         <span
-                          className={`absolute bottom-3 right-3 rounded-full px-2.5 py-0.5 text-[11.5px] font-bold ${
+                          className={`absolute bottom-3 right-3 rounded-[8px] px-2.5 py-1 text-[11.5px] font-semibold ${
                             isEstimated
-                              ? "bg-surface/95 text-ink-muted"
+                              ? "bg-[var(--theme-overlay-light)] text-ink-muted"
                               : status.isOpen
-                                ? "bg-open text-surface"
-                                : "bg-ink/90 text-canvas"
+                                ? "bg-open text-on-open"
+                                : "bg-[var(--theme-overlay-dark)] text-[var(--theme-on-overlay-dark)]"
                           }`}
                         >
                           {isEstimated
@@ -842,12 +872,12 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                             className="min-w-0"
                           >
                             <h3
-                              className={`${placeTypography.titleClassName} truncate text-[20px] font-extrabold leading-tight text-ink transition-colors hover:text-restaurant`}
+                              className={`${placeTypography.titleClassName} truncate text-[18px] font-semibold leading-snug text-ink transition-colors hover:text-restaurant`}
                             >
                               {place.name}
                             </h3>
                           </Link>
-                          <span className="shrink-0 text-[13px] font-bold text-ink-subtle">
+                          <span className="shrink-0 text-[13px] font-medium text-ink-subtle tabular-nums">
                             {formatPriceTier(place.priceTier)}
                           </span>
                         </div>
@@ -856,13 +886,13 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                           {place.nativeName ? (
                             <span
                               lang={placeTypography.nativeLang}
-                              className={placeTypography.nativeClassName}
+                              className={`${placeTypography.nativeClassName} truncate`}
                             >
                               {place.nativeName}
                             </span>
                           ) : null}
                           {place.googleRating ? (
-                            <span className="inline-flex items-center gap-1 font-bold text-ink tabular-nums">
+                            <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-ink tabular-nums">
                               <Star
                                 className="h-3.5 w-3.5 text-saffron"
                                 fill="currentColor"
@@ -877,8 +907,8 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                         </p>
                       </div>
 
-                      <div className="mt-4 flex items-center justify-between gap-2 border-t border-hairline pt-3.5">
-                        <span className="inline-flex min-w-0 items-center gap-1.5 text-[12.5px] font-semibold text-ink-muted">
+                      <div className="mt-4 flex items-center justify-between gap-3 border-t border-hairline pt-3.5">
+                        <span className="inline-flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium text-ink-muted tabular-nums">
                           <MetroBadge line={place.nearestMetro.line} />
                           <span className="truncate">
                             {place.nearestMetro.station} (
@@ -889,11 +919,11 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                           type="button"
                           onClick={() => openNativeDirections(place)}
                           aria-label={`Directions to ${place.name}`}
-                          className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border border-hairline bg-canvas px-3 py-1.5 text-[12.5px] font-bold text-ink transition-colors hover:border-ink"
+                          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] border border-hairline bg-canvas px-3 text-[12.5px] font-semibold text-ink transition-colors hover:border-ink whitespace-nowrap"
                         >
                           <Navigation
-                            className="h-3.5 w-3.5"
-                            strokeWidth={1.75}
+                            className="h-3.5 w-3.5 shrink-0"
+                            strokeWidth={1.5}
                           />
                           Directions
                         </button>
@@ -911,10 +941,10 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
       <footer className="py-10">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-5 sm:px-8 md:flex-row md:items-center">
           <div className="max-w-lg space-y-2">
-            <div className="inline-flex items-center gap-2 text-[17px] font-extrabold tracking-[-0.02em] text-ink">
+            <div className="inline-flex items-center gap-2 text-[16px] font-bold tracking-[-0.02em] text-ink">
               <span
                 aria-hidden="true"
-                className="h-3 w-3 rounded-full bg-restaurant"
+                className="h-2.5 w-2.5 rounded-full bg-restaurant"
               />
               milano asia
             </div>
@@ -925,29 +955,29 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 text-[13.5px] font-bold">
+          <div className="flex flex-wrap items-center gap-2 text-[13.5px] font-semibold">
             <Link
               href="/explore"
-              className="rounded-[12px] border border-hairline bg-surface px-4 py-2 text-ink transition-colors hover:border-ink/40"
+              className="inline-flex h-9 items-center rounded-[10px] border border-hairline bg-surface px-3.5 text-ink transition-colors hover:border-ink/40 whitespace-nowrap"
             >
               Explore map
             </Link>
             <Link
               href="/explore?kind=restaurant"
-              className="rounded-[12px] border border-hairline bg-surface px-4 py-2 text-ink transition-colors hover:border-ink/40"
+              className="inline-flex h-9 items-center rounded-[10px] border border-hairline bg-surface px-3.5 text-ink transition-colors hover:border-ink/40 whitespace-nowrap"
             >
               Restaurants
             </Link>
             <Link
               href="/explore?kind=market"
-              className="rounded-[12px] border border-hairline bg-surface px-4 py-2 text-ink transition-colors hover:border-ink/40"
+              className="inline-flex h-9 items-center rounded-[10px] border border-hairline bg-surface px-3.5 text-ink transition-colors hover:border-ink/40 whitespace-nowrap"
             >
               Markets
             </Link>
             <button
               type="button"
               onClick={() => setSuggestOpen(true)}
-              className="rounded-[12px] bg-ink px-4 py-2 text-canvas transition-colors hover:bg-ink/90"
+              className="inline-flex h-9 items-center rounded-[10px] bg-ink px-4 text-canvas transition-opacity hover:opacity-90 whitespace-nowrap"
             >
               Suggest a spot
             </button>

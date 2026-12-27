@@ -66,13 +66,13 @@ export function PlaceDetailDrawer({
         isExiting ? "animate-fade-out" : "animate-fade-in"
       }`}
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-hairline bg-canvas px-4 py-3.5">
+      <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-hairline bg-canvas px-4">
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex items-center gap-1.5 text-[13px] font-bold text-ink transition-colors hover:text-restaurant whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink transition-colors hover:text-restaurant whitespace-nowrap"
         >
-          <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+          <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={1.5} />
           Back to list
         </button>
 
@@ -80,10 +80,10 @@ export function PlaceDetailDrawer({
           type="button"
           onClick={onClose}
           aria-label="Close place details"
-          className="inline-flex items-center gap-1 rounded-[10px] border border-hairline bg-surface px-2.5 py-1.5 text-[12px] font-bold text-ink-muted hover:border-ink/40 hover:text-ink whitespace-nowrap"
+          className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-hairline bg-surface px-2.5 text-[12px] font-semibold text-ink-muted hover:border-ink/40 hover:text-ink whitespace-nowrap"
         >
           Close
-          <X className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+          <X className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
         </button>
       </div>
 

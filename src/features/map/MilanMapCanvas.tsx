@@ -1,6 +1,8 @@
 "use client";
 
 import type { Place, UserCoords, Zone } from "@/domain/entities/place.schema";
+import { useTheme } from "@/features/theme/ThemeProvider";
+import { getThemeMeta } from "@/features/theme/themeConfig";
 import { useAnimatedPresence } from "@/features/ui/useAnimatedPresence";
 import { Layers, LocateFixed, Maximize2, Minus, Plus } from "lucide-react";
 import type {
@@ -17,14 +19,10 @@ const MILAN_DEFAULT_ZOOM = 12.6;
 const MAP_STYLES = {
   liberty: "https://tiles.openfreemap.org/styles/liberty",
   minimal: "https://tiles.openfreemap.org/styles/positron",
+  dark: "https://tiles.openfreemap.org/styles/dark",
+  fiord: "https://tiles.openfreemap.org/styles/fiord",
 } as const;
 type MapStyleKey = keyof typeof MAP_STYLES;
-
-const RESTAURANT_PIN_HEX = "#C4552D";
-const MARKET_PIN_HEX = "#7C8B6F";
-const USER_DOT_HEX = "#4E6B7C";
-const INK_HEX = "#33261A";
-const SURFACE_HEX = "#FFFFFF";
 
 const PLACES_SOURCE_ID = "milano-asia-places";
 const PINS_LAYER_ID = "milano-asia-pins";
@@ -65,7 +63,6 @@ const ZONE_JUMPS: readonly ZoneJumpItem[] = [
   { key: "navigli", label: "Navigli", center: [9.1765, 45.4515], zoom: 14.8 },
 ];
 
-// Geographic bounds for the interactive non-WebGL schematic Milan fallback map
 const SVG_BOUNDS = {
   minLng: 9.152,
   maxLng: 9.236,
@@ -191,14 +188,22 @@ export function MilanMapCanvas({
   onOpenMaps,
   onUserCoordsChange,
 }: MilanMapCanvasProps) {
+  const { theme } = useTheme();
+  const themeMeta = useMemo(() => getThemeMeta(theme), [theme]);
+  const palette = themeMeta.mapPalette;
+
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const placesByIdRef = useRef<Map<string, Place>>(new Map());
   const onSelectPinRef = useRef(onSelectPin);
   const onDismissPreviewRef = useRef(onDismissPreview);
+  const paletteRef = useRef(palette);
+  const isDarkRef = useRef(themeMeta.isDark);
 
   const [mapReady, setMapReady] = useState(false);
-  const [mapStyle, setMapStyle] = useState<MapStyleKey>("liberty");
+  const [mapStyle, setMapStyle] = useState<MapStyleKey>(() =>
+    themeMeta.isDark ? "dark" : "liberty",
+  );
   const [useSchematicFallback, setUseSchematicFallback] = useState(false);
   const [locating, setLocating] = useState(false);
   const [geoNotice, setGeoNotice] = useState<string | null>(null);
@@ -211,6 +216,8 @@ export function MilanMapCanvas({
   onSelectPinRef.current = onSelectPin;
   onDismissPreviewRef.current = onDismissPreview;
   userCoordsRef.current = userCoords;
+  paletteRef.current = palette;
+  isDarkRef.current = themeMeta.isDark;
   activeFilterIdsRef.current = {
     selectedId: selectedPlace?.id ?? previewPlace?.id ?? "",
     hoveredId: hoveredPlaceId ?? "",
@@ -221,14 +228,12 @@ export function MilanMapCanvas({
   const placesGeoJsonRef = useRef<PlacePinCollection>(placesGeoJson);
   placesGeoJsonRef.current = placesGeoJson;
 
-  // Keep lookup map synchronously up to date during render so style.load never mounts stale pins
   const syncPlacesMap = new Map<string, Place>();
   for (const place of places) {
     syncPlacesMap.set(place.id, place);
   }
   placesByIdRef.current = syncPlacesMap;
 
-  // Mount MapLibre GL JS strictly on the client
   useEffect(() => {
     const container = containerRef.current;
     if (!container) {
@@ -248,9 +253,14 @@ export function MilanMapCanvas({
           return;
         }
 
+        const initialStyle: MapStyleKey = isDarkRef.current
+          ? "dark"
+          : "liberty";
+        setMapStyle(initialStyle);
+
         const map = new maplibregl.Map({
           container,
-          style: MAP_STYLES.liberty,
+          style: MAP_STYLES[initialStyle],
           center: MILAN_CENTER,
           zoom: MILAN_DEFAULT_ZOOM,
           attributionControl: { compact: true },
@@ -262,6 +272,7 @@ export function MilanMapCanvas({
           if (cancelled) {
             return;
           }
+          const activePalette = paletteRef.current;
 
           if (!map.getSource(PLACES_SOURCE_ID)) {
             map.addSource(PLACES_SOURCE_ID, {
@@ -284,9 +295,9 @@ export function MilanMapCanvas({
               source: USER_SOURCE_ID,
               paint: {
                 "circle-radius": 7,
-                "circle-color": USER_DOT_HEX,
+                "circle-color": activePalette.userDot,
                 "circle-stroke-width": 3,
-                "circle-stroke-color": SURFACE_HEX,
+                "circle-stroke-color": activePalette.surface,
               },
             });
           }
@@ -310,13 +321,13 @@ export function MilanMapCanvas({
                   "match",
                   ["get", "kind"],
                   "restaurant",
-                  RESTAURANT_PIN_HEX,
+                  activePalette.restaurantPin,
                   "market",
-                  MARKET_PIN_HEX,
-                  INK_HEX,
+                  activePalette.marketPin,
+                  activePalette.ink,
                 ],
                 "circle-stroke-width": 2.2,
-                "circle-stroke-color": SURFACE_HEX,
+                "circle-stroke-color": activePalette.surface,
               },
             });
           }
@@ -338,13 +349,13 @@ export function MilanMapCanvas({
                   "match",
                   ["get", "kind"],
                   "restaurant",
-                  RESTAURANT_PIN_HEX,
+                  activePalette.restaurantPin,
                   "market",
-                  MARKET_PIN_HEX,
-                  INK_HEX,
+                  activePalette.marketPin,
+                  activePalette.ink,
                 ],
                 "circle-stroke-width": 2.8,
-                "circle-stroke-color": INK_HEX,
+                "circle-stroke-color": activePalette.ink,
               },
             });
           }
@@ -363,8 +374,8 @@ export function MilanMapCanvas({
                 "text-max-width": 14,
               },
               paint: {
-                "text-color": INK_HEX,
-                "text-halo-color": SURFACE_HEX,
+                "text-color": activePalette.ink,
+                "text-halo-color": activePalette.surface,
                 "text-halo-width": 2,
               },
             });
@@ -426,7 +437,6 @@ export function MilanMapCanvas({
 
     void initMap();
 
-    // Ensure MapLibre always resizes when hidden -> visible on mobile list/map toggle
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
       resizeObserver = new ResizeObserver((entries) => {
@@ -453,7 +463,72 @@ export function MilanMapCanvas({
     };
   }, []);
 
-  // Update GeoJSON source smoothly when filtered places change
+  // Keep MapLibre basemap & pin colors synchronized with the active theme
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) {
+      return;
+    }
+
+    const isCurrentStyleDark = mapStyle === "dark" || mapStyle === "fiord";
+    if (themeMeta.isDark !== isCurrentStyleDark) {
+      const nextStyle: MapStyleKey = themeMeta.isDark ? "dark" : "liberty";
+      setMapStyle(nextStyle);
+      setMapReady(false);
+      map.setStyle(MAP_STYLES[nextStyle]);
+      return;
+    }
+
+    if (!mapReady) {
+      return;
+    }
+
+    if (map.getLayer(PINS_LAYER_ID)) {
+      map.setPaintProperty(PINS_LAYER_ID, "circle-color", [
+        "match",
+        ["get", "kind"],
+        "restaurant",
+        palette.restaurantPin,
+        "market",
+        palette.marketPin,
+        palette.ink,
+      ]);
+      map.setPaintProperty(
+        PINS_LAYER_ID,
+        "circle-stroke-color",
+        palette.surface,
+      );
+    }
+    if (map.getLayer(ACTIVE_RING_LAYER_ID)) {
+      map.setPaintProperty(ACTIVE_RING_LAYER_ID, "circle-color", [
+        "match",
+        ["get", "kind"],
+        "restaurant",
+        palette.restaurantPin,
+        "market",
+        palette.marketPin,
+        palette.ink,
+      ]);
+      map.setPaintProperty(
+        ACTIVE_RING_LAYER_ID,
+        "circle-stroke-color",
+        palette.ink,
+      );
+    }
+    if (map.getLayer(USER_LAYER_ID)) {
+      map.setPaintProperty(USER_LAYER_ID, "circle-color", palette.userDot);
+      map.setPaintProperty(
+        USER_LAYER_ID,
+        "circle-stroke-color",
+        palette.surface,
+      );
+    }
+    if (map.getLayer(LABELS_LAYER_ID)) {
+      map.setPaintProperty(LABELS_LAYER_ID, "text-color", palette.ink);
+      map.setPaintProperty(LABELS_LAYER_ID, "text-halo-color", palette.surface);
+    }
+  }, [themeMeta, palette, mapReady, mapStyle]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) {
@@ -465,7 +540,6 @@ export function MilanMapCanvas({
     }
   }, [placesGeoJson, mapReady]);
 
-  // Update user location dot
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) {
@@ -477,7 +551,6 @@ export function MilanMapCanvas({
     }
   }, [userGeoJson, mapReady]);
 
-  // Update reactive hover / selection highlight ring
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) {
@@ -493,7 +566,6 @@ export function MilanMapCanvas({
     ]);
   }, [hoveredPlaceId, selectedPlace, previewPlace, mapReady]);
 
-  // Fly smoothly to selected or previewed place
   const focusTarget = selectedPlace ?? previewPlace;
   useEffect(() => {
     const map = mapRef.current;
@@ -587,7 +659,13 @@ export function MilanMapCanvas({
   }
 
   function handleToggleMapStyle(): void {
-    const next: MapStyleKey = mapStyle === "liberty" ? "minimal" : "liberty";
+    const next: MapStyleKey = themeMeta.isDark
+      ? mapStyle === "dark"
+        ? "fiord"
+        : "dark"
+      : mapStyle === "liberty"
+        ? "minimal"
+        : "liberty";
     setMapStyle(next);
     const map = mapRef.current;
     if (map) {
@@ -608,6 +686,14 @@ export function MilanMapCanvas({
     useAnimatedPresence(previewPlace, 180);
   const activePinId = selectedPlace?.id ?? previewPlace?.id ?? hoveredPlaceId;
 
+  const styleToggleLabel = themeMeta.isDark
+    ? mapStyle === "dark"
+      ? "Dark"
+      : "Night blue"
+    : mapStyle === "liberty"
+      ? "Color"
+      : "Minimal";
+
   return (
     <div className="relative h-full w-full overflow-hidden bg-canvas">
       <div
@@ -616,7 +702,7 @@ export function MilanMapCanvas({
         aria-label="Interactive map of Milan Asian restaurants and markets"
       />
 
-      {/* Interactive Milan Editorial Schematic Map Fallback when WebGL is unavailable */}
+      {/* Interactive Theme-Aware Milan Schematic Fallback when WebGL is unavailable */}
       {useSchematicFallback ? (
         <div
           className="relative h-full w-full bg-canvas"
@@ -635,7 +721,6 @@ export function MilanMapCanvas({
             aria-label="Schematic Milan map"
           >
             <title>Schematic Milan map</title>
-            {/* Archival map grid */}
             {[0, 80, 160, 240, 320, 400, 480, 560, 640, 720, 800, 880].map(
               (xCoord) => (
                 <line
@@ -644,7 +729,7 @@ export function MilanMapCanvas({
                   y1={0}
                   x2={xCoord}
                   y2={SVG_BOUNDS.height}
-                  stroke="#E4DEC8"
+                  stroke={palette.grid}
                   strokeWidth="1"
                 />
               ),
@@ -656,20 +741,19 @@ export function MilanMapCanvas({
                 y1={yCoord}
                 x2={SVG_BOUNDS.width}
                 y2={yCoord}
-                stroke="#E4DEC8"
+                stroke={palette.grid}
                 strokeWidth="1"
               />
             ))}
 
-            {/* Milan Bastioni & Outer Circonvallazione rings */}
             <ellipse
               cx={projectToSvg(45.4642, 9.19).x}
               cy={projectToSvg(45.4642, 9.19).y}
               rx={175}
               ry={145}
-              fill="#F8F5EE"
-              stroke="#D5CFC2"
-              strokeWidth="2"
+              fill={palette.ringFill}
+              stroke={palette.ringStroke}
+              strokeWidth="1.5"
             />
             <ellipse
               cx={projectToSvg(45.467, 9.191).x}
@@ -677,26 +761,24 @@ export function MilanMapCanvas({
               rx={330}
               ry={260}
               fill="none"
-              stroke="#D5CFC2"
-              strokeWidth="1.5"
+              stroke={palette.ringStroke}
+              strokeWidth="1.25"
               strokeDasharray="6 6"
             />
 
-            {/* Navigli & Darsena waterways */}
             <path
               d="M 105 695 L 295 628 L 350 618 M 295 628 L 265 755"
               fill="none"
-              stroke="#8EC4EB"
-              strokeWidth="6.5"
+              stroke={palette.water}
+              strokeWidth="6"
               strokeLinecap="round"
             />
-            {/* Parco Sempione & Giardini Montanelli botanical greenery */}
             <ellipse
               cx={projectToSvg(45.473, 9.176).x}
               cy={projectToSvg(45.473, 9.176).y}
               rx={54}
               ry={38}
-              fill="#D6E7C8"
+              fill={palette.park}
               fillOpacity="0.85"
             />
             <ellipse
@@ -704,43 +786,41 @@ export function MilanMapCanvas({
               cy={projectToSvg(45.474, 9.201).y}
               rx={38}
               ry={26}
-              fill="#D6E7C8"
+              fill={palette.park}
               fillOpacity="0.85"
             />
 
-            {/* Schematic ATM Metro corridors (subtle editorial lines) */}
             <path
               d="M 110 530 L 435 460 L 630 300 L 735 160 L 895 75"
               fill="none"
               stroke="#C82A24"
               strokeOpacity="0.28"
-              strokeWidth="2.5"
+              strokeWidth="2.25"
             />
             <path
               d="M 225 650 L 315 415 L 405 270 L 580 195 L 725 165"
               fill="none"
               stroke="#3F7E34"
               strokeOpacity="0.28"
-              strokeWidth="2.5"
+              strokeWidth="2.25"
             />
             <path
               d="M 215 205 L 330 220 L 420 130 L 550 115"
               fill="none"
               stroke="#7F68A8"
               strokeOpacity="0.32"
-              strokeWidth="2.5"
+              strokeWidth="2.25"
             />
 
-            {/* Milan neighborhood labels */}
             {[
-              { name: "PAOLO SARPI", lat: 45.4836, lng: 9.1745 },
-              { name: "ISOLA", lat: 45.491, lng: 9.1886 },
-              { name: "CENTRALE", lat: 45.4865, lng: 9.2045 },
-              { name: "LORETO / PADOVA", lat: 45.4912, lng: 9.218 },
-              { name: "PORTA VENEZIA", lat: 45.4768, lng: 9.208 },
-              { name: "BRERA / MOSCOVA", lat: 45.475, lng: 9.185 },
-              { name: "DUOMO", lat: 45.4642, lng: 9.19 },
-              { name: "NAVIGLI", lat: 45.451, lng: 9.176 },
+              { name: "Paolo Sarpi", lat: 45.4836, lng: 9.1745 },
+              { name: "Isola", lat: 45.491, lng: 9.1886 },
+              { name: "Centrale", lat: 45.4865, lng: 9.2045 },
+              { name: "Loreto", lat: 45.4912, lng: 9.218 },
+              { name: "Porta Venezia", lat: 45.4768, lng: 9.208 },
+              { name: "Brera", lat: 45.475, lng: 9.185 },
+              { name: "Duomo", lat: 45.4642, lng: 9.19 },
+              { name: "Navigli", lat: 45.451, lng: 9.176 },
             ].map((hood) => {
               const pt = projectToSvg(hood.lat, hood.lng);
               return (
@@ -749,17 +829,16 @@ export function MilanMapCanvas({
                   x={pt.x}
                   y={pt.y}
                   textAnchor="middle"
-                  fill="#8B8478"
-                  fontSize="10.5"
-                  fontFamily="var(--font-mono)"
-                  letterSpacing="1.6"
+                  fill={palette.label}
+                  fontSize="11.5"
+                  fontWeight="600"
+                  fontFamily="var(--font-sans)"
                 >
                   {hood.name}
                 </text>
               );
             })}
 
-            {/* Interactive place pins */}
             {places.map((place) => {
               const pt = projectToSvg(
                 place.coordinates.lat,
@@ -768,8 +847,8 @@ export function MilanMapCanvas({
               const isActive = activePinId === place.id;
               const fill =
                 place.kind === "restaurant"
-                  ? RESTAURANT_PIN_HEX
-                  : MARKET_PIN_HEX;
+                  ? palette.restaurantPin
+                  : palette.marketPin;
               return (
                 <g
                   key={place.id}
@@ -795,8 +874,8 @@ export function MilanMapCanvas({
                       cy={pt.y}
                       r={13}
                       fill={fill}
-                      fillOpacity="0.18"
-                      stroke="#151412"
+                      fillOpacity="0.2"
+                      stroke={palette.ink}
                       strokeWidth="2"
                     />
                   ) : null}
@@ -805,25 +884,26 @@ export function MilanMapCanvas({
                     cy={pt.y}
                     r={isActive ? 8 : 6.5}
                     fill={fill}
-                    stroke="#FCFBF8"
+                    stroke={palette.surface}
                     strokeWidth="2"
                   />
                   {isActive ? (
                     <g>
                       <rect
                         x={pt.x + 12}
-                        y={pt.y - 11}
-                        width={Math.min(210, place.name.length * 6.8 + 16)}
-                        height={21}
-                        rx={2}
-                        fill="#151412"
+                        y={pt.y - 12}
+                        width={Math.min(220, place.name.length * 7 + 18)}
+                        height={24}
+                        rx={6}
+                        fill={palette.ink}
                       />
                       <text
-                        x={pt.x + 19}
-                        y={pt.y + 3}
-                        fill="#FCFBF8"
-                        fontSize="10.5"
-                        fontFamily="var(--font-mono)"
+                        x={pt.x + 20}
+                        y={pt.y + 4}
+                        fill={palette.surface}
+                        fontSize="11.5"
+                        fontWeight="600"
+                        fontFamily="var(--font-sans)"
                       >
                         {place.name}
                       </text>
@@ -847,7 +927,7 @@ export function MilanMapCanvas({
               key={item.key}
               type="button"
               onClick={() => handleZoneJump(item)}
-              className={`pointer-events-auto h-8 shrink-0 rounded-full border px-3 text-[12px] font-bold shadow-[0_6px_18px_rgba(80,55,20,0.1)] transition-colors whitespace-nowrap ${
+              className={`pointer-events-auto inline-flex h-8 shrink-0 items-center rounded-[9px] border px-3 text-[12px] font-semibold shadow-[var(--theme-shadow-card)] transition-colors whitespace-nowrap ${
                 isCurrent
                   ? "border-ink bg-ink text-canvas"
                   : "border-hairline bg-surface text-ink-muted hover:border-ink/40 hover:text-ink"
@@ -859,7 +939,7 @@ export function MilanMapCanvas({
         })}
       </div>
 
-      {/* Top-right map controls */}
+      {/* Top-right Map Controls */}
       <div className="pointer-events-none absolute right-3 top-3 z-10 flex flex-col items-end gap-2">
         <div className="pointer-events-auto flex items-center gap-1.5">
           {!useSchematicFallback ? (
@@ -867,24 +947,24 @@ export function MilanMapCanvas({
               <button
                 type="button"
                 onClick={handleToggleMapStyle}
-                title="Switch between color and minimal map"
-                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 text-[12px] font-bold text-ink shadow-[0_6px_18px_rgba(80,55,20,0.1)] hover:border-ink/40 whitespace-nowrap"
+                title="Switch map basemap style"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-hairline bg-surface px-3 text-[12px] font-semibold text-ink shadow-[var(--theme-shadow-card)] hover:border-ink/40 whitespace-nowrap"
               >
                 <Layers
-                  className="h-3.5 w-3.5 shrink-0 text-ink-subtle"
+                  className="h-3.5 w-3.5 shrink-0 text-ink-muted"
                   strokeWidth={1.5}
                 />
-                {mapStyle === "liberty" ? "Color" : "Minimal"}
+                {styleToggleLabel}
               </button>
 
               <button
                 type="button"
                 onClick={handleFitAll}
                 title="Fit all visible places"
-                className="inline-flex h-8 items-center gap-1 rounded-full border border-hairline bg-surface px-3 text-[12px] font-bold text-ink shadow-[0_6px_18px_rgba(80,55,20,0.1)] hover:border-ink/40 whitespace-nowrap"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-hairline bg-surface px-3 text-[12px] font-semibold text-ink shadow-[var(--theme-shadow-card)] hover:border-ink/40 whitespace-nowrap"
               >
                 <Maximize2
-                  className="h-3.5 w-3.5 shrink-0 text-ink-subtle"
+                  className="h-3.5 w-3.5 shrink-0 text-ink-muted"
                   strokeWidth={1.5}
                 />
                 Fit
@@ -896,45 +976,45 @@ export function MilanMapCanvas({
             type="button"
             onClick={handleLocateMe}
             disabled={locating}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 text-[12px] font-bold text-ink shadow-[0_6px_18px_rgba(80,55,20,0.1)] hover:border-ink/40 disabled:opacity-60 whitespace-nowrap"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-hairline bg-surface px-3 text-[12px] font-semibold text-ink shadow-[var(--theme-shadow-card)] hover:border-ink/40 disabled:opacity-60 whitespace-nowrap"
           >
             <LocateFixed
               className="h-3.5 w-3.5 shrink-0 text-restaurant"
-              strokeWidth={1.75}
+              strokeWidth={1.5}
             />
             {locating ? "Locating..." : userCoords ? "Located" : "Near me"}
           </button>
         </div>
 
         {!useSchematicFallback ? (
-          <div className="pointer-events-auto flex flex-col divide-y divide-hairline overflow-hidden rounded-[12px] border border-hairline bg-surface shadow-[0_10px_24px_rgba(80,55,20,0.12)]">
+          <div className="pointer-events-auto flex flex-col divide-y divide-hairline overflow-hidden rounded-[10px] border border-hairline bg-surface shadow-[var(--theme-shadow-elevated)]">
             <button
               type="button"
               onClick={() => handleZoom(1)}
               aria-label="Zoom in"
-              className="p-2 text-ink transition-colors hover:bg-canvas"
+              className="inline-flex h-8 w-8 items-center justify-center text-ink transition-colors hover:bg-canvas"
             >
-              <Plus className="h-4 w-4" strokeWidth={1.75} />
+              <Plus className="h-4 w-4" strokeWidth={1.5} />
             </button>
             <button
               type="button"
               onClick={() => handleZoom(-1)}
               aria-label="Zoom out"
-              className="p-2 text-ink transition-colors hover:bg-canvas"
+              className="inline-flex h-8 w-8 items-center justify-center text-ink transition-colors hover:bg-canvas"
             >
-              <Minus className="h-4 w-4" strokeWidth={1.75} />
+              <Minus className="h-4 w-4" strokeWidth={1.5} />
             </button>
           </div>
         ) : null}
 
         {geoNotice ? (
-          <p className="pointer-events-auto rounded-[10px] border border-closed/25 bg-surface px-3 py-1.5 text-[12px] font-semibold text-closed shadow-sm whitespace-nowrap">
+          <p className="pointer-events-auto rounded-[9px] border border-closed/30 bg-surface px-3 py-1.5 text-[12px] font-medium text-closed shadow-[var(--theme-shadow-card)] whitespace-nowrap">
             {geoNotice}
           </p>
         ) : null}
       </div>
 
-      {/* Bottom-left floating preview card */}
+      {/* Bottom-left Floating Preview Card */}
       {renderedPreviewCard ? (
         <div className="pointer-events-none absolute bottom-16 left-3 z-10 lg:bottom-4 lg:left-4">
           <MapPreviewCard
@@ -950,8 +1030,8 @@ export function MilanMapCanvas({
         </div>
       ) : null}
 
-      {/* Bottom-right map legend */}
-      <div className="pointer-events-none absolute bottom-16 right-3 z-10 hidden items-center gap-3 rounded-full border border-hairline bg-surface px-3.5 py-1.5 text-[12px] font-bold text-ink shadow-[0_8px_20px_rgba(80,55,20,0.1)] whitespace-nowrap sm:flex lg:bottom-8">
+      {/* Bottom-right Map Legend */}
+      <div className="pointer-events-none absolute bottom-16 right-3 z-10 hidden items-center gap-3.5 rounded-[10px] border border-hairline bg-surface px-3.5 py-1.5 text-[12px] font-semibold text-ink shadow-[var(--theme-shadow-card)] whitespace-nowrap sm:flex lg:bottom-8">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-restaurant" />
           Restaurant

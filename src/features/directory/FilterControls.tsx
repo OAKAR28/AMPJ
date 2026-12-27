@@ -16,7 +16,7 @@ import {
   ZONE_LABELS,
   ZoneSchema,
 } from "@/domain/entities/place.schema";
-import { Bookmark, Search, X } from "lucide-react";
+import { Bookmark, ChevronDown, Search, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 const FEATURED_CUISINES: readonly Cuisine[] = [
@@ -135,7 +135,7 @@ export function FilterControls({
 
   return (
     <div className="space-y-3 border-b border-hairline bg-canvas px-4 py-3.5">
-      {/* Clean white search input */}
+      {/* Search Input */}
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -145,7 +145,7 @@ export function FilterControls({
       >
         <Search
           aria-hidden="true"
-          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
+          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
           strokeWidth={1.5}
         />
         <input
@@ -162,7 +162,7 @@ export function FilterControls({
           }}
           placeholder="Search dishes, spots, streets, or metro"
           aria-label="Search Milan Asian restaurants and markets"
-          className="w-full rounded-[12px] border border-hairline bg-surface py-2.5 pl-10 pr-10 text-[14px] text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
+          className="h-10 w-full rounded-[10px] border border-hairline bg-surface pl-10 pr-10 text-[13.5px] text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
         />
         {searchValue.length > 0 ? (
           <button
@@ -172,22 +172,22 @@ export function FilterControls({
               searchInputRef.current?.focus();
             }}
             aria-label="Clear search query"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-subtle hover:bg-brief hover:text-ink"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-[7px] p-1 text-ink-muted hover:bg-brief hover:text-ink"
           >
             <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         ) : (
-          <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 items-center rounded-[6px] border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-[10px] leading-none text-ink-subtle lg:inline-flex">
+          <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 items-center rounded-[6px] border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-[11px] leading-none text-ink-subtle lg:inline-flex">
             /
           </kbd>
         )}
       </form>
 
-      {/* Crisp 3-way pill switcher */}
+      {/* 3-Way Category Segment Switcher */}
       <div
         role="tablist"
         aria-label="Category filter"
-        className="grid grid-cols-3 gap-1 rounded-[12px] border border-hairline bg-brief p-1"
+        className="grid grid-cols-3 gap-1 rounded-[10px] border border-hairline bg-brief p-1"
       >
         {KIND_SEGMENTS.map((segment) => {
           const active = filter.kind === segment.key;
@@ -198,7 +198,7 @@ export function FilterControls({
               role="tab"
               aria-selected={active}
               onClick={() => handleKindChange(segment.key)}
-              className={`flex items-center justify-center gap-1.5 rounded-[9px] py-1.5 text-[13px] font-bold transition-colors whitespace-nowrap ${
+              className={`flex h-8 items-center justify-center gap-1.5 rounded-[7px] text-[13px] font-semibold transition-colors whitespace-nowrap ${
                 active ? "bg-ink text-canvas" : "text-ink-muted hover:text-ink"
               }`}
             >
@@ -214,47 +214,54 @@ export function FilterControls({
         })}
       </div>
 
-      {/* Horizontal pill filter row */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-        <select
-          aria-label="Filter by Milan zone"
-          value={filter.zone ?? ""}
-          onChange={(event) => {
-            const raw = event.target.value;
-            if (!raw) {
-              onUpdateFilter({ zone: undefined });
-              return;
-            }
-            const parsed = ZoneSchema.safeParse(raw);
-            if (parsed.success) {
-              onUpdateFilter({ zone: parsed.data });
-            }
-          }}
-          className="h-8 shrink-0 rounded-full border border-hairline bg-surface pl-3 pr-7 text-[12.5px] font-bold text-ink transition-colors hover:border-ink/40 whitespace-nowrap"
-        >
-          <option value="">All districts</option>
-          {ZoneSchema.options.map((zoneKey) => (
-            <option key={zoneKey} value={zoneKey}>
-              {ZONE_LABELS[zoneKey]}
-            </option>
-          ))}
-        </select>
+      {/* Uniform-Height Horizontal Filter Row (36px Controls) */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="relative shrink-0">
+          <select
+            aria-label="Filter by Milan zone"
+            value={filter.zone ?? ""}
+            onChange={(event) => {
+              const raw = event.target.value;
+              if (!raw) {
+                onUpdateFilter({ zone: undefined });
+                return;
+              }
+              const parsed = ZoneSchema.safeParse(raw);
+              if (parsed.success) {
+                onUpdateFilter({ zone: parsed.data });
+              }
+            }}
+            className="h-9 appearance-none rounded-[9px] border border-hairline bg-surface pl-3 pr-8 text-[12.5px] font-semibold text-ink transition-colors hover:border-ink/40 focus:border-ink focus:outline-none whitespace-nowrap"
+          >
+            <option value="">All districts</option>
+            {ZoneSchema.options.map((zoneKey) => (
+              <option key={zoneKey} value={zoneKey}>
+                {ZONE_LABELS[zoneKey]}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            aria-hidden="true"
+            className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
+            strokeWidth={1.75}
+          />
+        </div>
 
         <button
           type="button"
           onClick={() =>
             onUpdateFilter({ openNow: filter.openNow ? undefined : true })
           }
-          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-bold tabular-nums transition-colors whitespace-nowrap ${
+          className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[9px] border px-3 text-[12.5px] font-semibold tabular-nums transition-colors whitespace-nowrap ${
             filter.openNow
-              ? "border-open bg-open text-surface"
+              ? "border-open bg-open text-on-open"
               : "border-hairline bg-surface text-ink-muted hover:border-ink/40 hover:text-ink"
           }`}
         >
           <span
             aria-hidden="true"
             className={`h-2 w-2 shrink-0 rounded-full ${
-              filter.openNow ? "bg-surface" : "bg-open"
+              filter.openNow ? "bg-on-open" : "bg-open"
             }`}
           />
           Open ({openNowCount})
@@ -264,7 +271,7 @@ export function FilterControls({
           <button
             type="button"
             onClick={onToggleSavedOnly}
-            className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-bold tabular-nums transition-colors whitespace-nowrap ${
+            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[9px] border px-3 text-[12.5px] font-semibold tabular-nums transition-colors whitespace-nowrap ${
               savedOnly
                 ? "border-ink bg-ink text-canvas"
                 : "border-hairline bg-surface text-ink-muted hover:border-ink/40 hover:text-ink"
@@ -272,43 +279,50 @@ export function FilterControls({
           >
             <Bookmark
               className="h-3.5 w-3.5 shrink-0"
-              strokeWidth={1.75}
+              strokeWidth={1.5}
               fill={savedOnly ? "currentColor" : "none"}
             />
             Saved ({savedCount})
           </button>
         ) : null}
 
-        <select
-          aria-label="Sort listings"
-          value={filter.sortBy ?? "default"}
-          onChange={(event) => {
-            const parsed = SortModeSchema.safeParse(event.target.value);
-            if (parsed.success) {
-              const nextSort: SortMode | undefined =
-                parsed.data === "default" ? undefined : parsed.data;
-              onUpdateFilter({ sortBy: nextSort });
-            }
-          }}
-          className="h-8 shrink-0 rounded-full border border-hairline bg-surface pl-3 pr-7 text-[12.5px] font-bold text-ink transition-colors hover:border-ink/40 whitespace-nowrap"
-        >
-          <option value="default">Sort: Open first</option>
-          <option value="price-asc">Price: € to €€€</option>
-          <option value="price-desc">Price: €€€ to €</option>
-        </select>
+        <div className="relative shrink-0">
+          <select
+            aria-label="Sort listings"
+            value={filter.sortBy ?? "default"}
+            onChange={(event) => {
+              const parsed = SortModeSchema.safeParse(event.target.value);
+              if (parsed.success) {
+                const nextSort: SortMode | undefined =
+                  parsed.data === "default" ? undefined : parsed.data;
+                onUpdateFilter({ sortBy: nextSort });
+              }
+            }}
+            className="h-9 appearance-none rounded-[9px] border border-hairline bg-surface pl-3 pr-8 text-[12.5px] font-semibold text-ink transition-colors hover:border-ink/40 focus:border-ink focus:outline-none whitespace-nowrap"
+          >
+            <option value="default">Sort: Open first</option>
+            <option value="price-asc">Price: € to €€€</option>
+            <option value="price-desc">Price: €€€ to €</option>
+          </select>
+          <ChevronDown
+            aria-hidden="true"
+            className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
+            strokeWidth={1.75}
+          />
+        </div>
 
         {hasActiveFilters ? (
           <button
             type="button"
             onClick={onResetFilters}
-            className="h-8 shrink-0 rounded-full border border-hairline bg-brief px-3 text-[12px] font-bold text-ink transition-colors hover:border-ink/40 whitespace-nowrap"
+            className="inline-flex h-9 shrink-0 items-center rounded-[9px] border border-hairline bg-brief px-3 text-[12.5px] font-semibold text-ink transition-colors hover:border-ink/40 whitespace-nowrap"
           >
             Clear
           </button>
         ) : null}
       </div>
 
-      {/* Restaurant sub-filters */}
+      {/* Restaurant Sub-Filters */}
       {filter.kind === "restaurant" ? (
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button
@@ -318,9 +332,9 @@ export function FilterControls({
                 authenticOnly: filter.authenticOnly ? undefined : true,
               })
             }
-            className={`h-7 shrink-0 rounded-full border px-3 text-[12px] font-bold transition-colors whitespace-nowrap ${
+            className={`inline-flex h-8 shrink-0 items-center rounded-[8px] border px-2.5 text-[12px] font-semibold transition-colors whitespace-nowrap ${
               filter.authenticOnly
-                ? "border-restaurant bg-restaurant text-surface"
+                ? "border-restaurant bg-restaurant text-on-restaurant"
                 : "border-restaurant/40 bg-tint-terracotta text-restaurant hover:border-restaurant"
             }`}
           >
@@ -336,7 +350,7 @@ export function FilterControls({
                 onClick={() =>
                   onUpdateFilter({ cuisine: active ? undefined : cuisine })
                 }
-                className={`h-7 shrink-0 rounded-full border px-3 text-[12px] font-semibold transition-colors whitespace-nowrap ${
+                className={`inline-flex h-8 shrink-0 items-center rounded-[8px] border px-2.5 text-[12px] font-medium transition-colors whitespace-nowrap ${
                   active
                     ? "border-ink bg-ink text-canvas"
                     : "border-hairline bg-surface text-ink-muted hover:border-ink/40 hover:text-ink"
@@ -361,9 +375,9 @@ export function FilterControls({
                 onClick={() =>
                   onUpdateFilter({ dietaryTag: active ? undefined : dietary })
                 }
-                className={`h-7 shrink-0 rounded-full border px-3 text-[12px] font-semibold transition-colors whitespace-nowrap ${
+                className={`inline-flex h-8 shrink-0 items-center rounded-[8px] border px-2.5 text-[12px] font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? "border-open bg-open text-surface"
+                    ? "border-open bg-open text-on-open"
                     : "border-hairline bg-surface text-ink-muted hover:border-open/50 hover:text-ink"
                 }`}
               >
@@ -374,7 +388,7 @@ export function FilterControls({
         </div>
       ) : null}
 
-      {/* Market sub-filters */}
+      {/* Market Sub-Filters */}
       {filter.kind === "market" ? (
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {MARKET_SCALES.map((scale) => {
@@ -386,9 +400,9 @@ export function FilterControls({
                 onClick={() =>
                   onUpdateFilter({ scale: active ? undefined : scale })
                 }
-                className={`h-7 shrink-0 rounded-full border px-3 text-[12px] font-bold transition-colors whitespace-nowrap ${
+                className={`inline-flex h-8 shrink-0 items-center rounded-[8px] border px-2.5 text-[12px] font-semibold transition-colors whitespace-nowrap ${
                   active
-                    ? "border-market bg-market text-surface"
+                    ? "border-market bg-market text-on-market"
                     : "border-market/40 bg-tint-sage text-open hover:border-market"
                 }`}
               >
@@ -406,7 +420,7 @@ export function FilterControls({
                 onClick={() =>
                   onUpdateFilter({ stockTag: active ? undefined : stockTag })
                 }
-                className={`h-7 shrink-0 rounded-full border px-3 text-[12px] font-semibold transition-colors whitespace-nowrap ${
+                className={`inline-flex h-8 shrink-0 items-center rounded-[8px] border px-2.5 text-[12px] font-medium transition-colors whitespace-nowrap ${
                   active
                     ? "border-ink bg-ink text-canvas"
                     : "border-hairline bg-surface text-ink-muted hover:border-ink/40 hover:text-ink"

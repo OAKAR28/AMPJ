@@ -152,7 +152,7 @@ export function ReviewsAndMenuSection({
   return (
     <section
       aria-label="Reviews and menu photos"
-      className="space-y-4 rounded-[18px] border border-hairline bg-surface p-5 shadow-[0_8px_24px_rgba(80,55,20,0.06)]"
+      className="space-y-4 rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
         <div className="flex items-center gap-2">
@@ -160,7 +160,7 @@ export function ReviewsAndMenuSection({
             aria-hidden="true"
             className="h-2.5 w-2.5 shrink-0 rounded-full bg-saffron"
           />
-          <h2 className="text-[14px] font-extrabold text-ink">
+          <h2 className="text-[14px] font-semibold text-ink">
             Reviews &amp; menu photos
           </h2>
         </div>
@@ -168,11 +168,11 @@ export function ReviewsAndMenuSection({
         <button
           type="button"
           onClick={() => setFormOpen((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 rounded-[10px] border border-hairline bg-canvas px-3 py-1.5 text-[12.5px] font-bold text-ink transition-colors hover:border-ink/40"
+          className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-hairline bg-canvas px-3 text-[12.5px] font-semibold text-ink transition-colors hover:border-ink/40 whitespace-nowrap"
         >
           <MessageSquarePlus
             className="h-3.5 w-3.5 shrink-0 text-restaurant"
-            strokeWidth={1.75}
+            strokeWidth={1.5}
           />
           {formOpen ? "Close form" : "Add note"}
         </button>
@@ -277,7 +277,7 @@ export function ReviewsAndMenuSection({
                       src={photo.url}
                       alt={`${place.name} venue`}
                       loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      className="h-full w-full object-cover"
                     />
                   </button>
                 ))}
@@ -492,7 +492,7 @@ export function ReviewsAndMenuSection({
                   src={entry.menuPhotoUrl}
                   alt={`${place.name} shared by ${entry.authorName}`}
                   loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="h-full w-full object-cover"
                 />
               </button>
             ))}

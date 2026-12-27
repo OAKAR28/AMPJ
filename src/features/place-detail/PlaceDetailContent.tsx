@@ -226,7 +226,7 @@ export function PlaceDetailContent({
   return (
     <article className="animate-fade-in-up space-y-5">
       {/* Main Header Card */}
-      <div className="space-y-4 rounded-[18px] border border-hairline bg-surface p-5 shadow-[0_8px_24px_rgba(80,55,20,0.06)]">
+      <div className="space-y-4 rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span
@@ -235,14 +235,14 @@ export function PlaceDetailContent({
                 place.kind === "restaurant" ? "bg-restaurant" : "bg-market"
               }`}
             />
-            <span className="text-[12.5px] font-bold text-ink-muted">
+            <span className="text-[12.5px] font-semibold text-ink-muted">
               {primaryLabel}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-bold whitespace-nowrap tabular-nums ${
+              className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap tabular-nums ${
                 isEstimatedHours
                   ? "bg-brief text-ink-muted"
                   : status.isOpen
@@ -273,10 +273,10 @@ export function PlaceDetailContent({
             {showPermalink ? (
               <Link
                 href={`/place/${place.slug}`}
-                className="inline-flex items-center gap-1 rounded-full border border-hairline bg-canvas px-2.5 py-0.5 text-[12px] font-bold text-ink hover:border-ink/40 whitespace-nowrap"
+                className="inline-flex items-center gap-1 rounded-[7px] border border-hairline bg-canvas px-2.5 py-0.5 text-[12px] font-semibold text-ink hover:border-ink/40 whitespace-nowrap"
               >
                 Page
-                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
               </Link>
             ) : null}
           </div>
@@ -295,24 +295,24 @@ export function PlaceDetailContent({
               )
             }
             aria-label={`Expand ${place.name} photo`}
-            className="group relative block w-full overflow-hidden rounded-[14px] border border-hairline bg-brief text-left"
+            className="group relative block w-full overflow-hidden rounded-[12px] border border-hairline bg-brief text-left"
           >
             <img
               key={activeHeroUrl}
               src={activeHeroUrl}
               alt={place.name}
               onError={() => setFailedPhotoUrl(activeHeroUrl)}
-              className="h-[200px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] sm:h-[240px]"
+              className="h-[200px] w-full object-cover sm:h-[240px]"
             />
-            <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-ink/85 px-2.5 py-1 text-[11px] font-bold text-canvas">
+            <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-[7px] bg-[var(--theme-overlay-dark)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--theme-on-overlay-dark)]">
               {isVerifiedVenuePhoto
                 ? "Verified venue photo"
                 : place.kind === "restaurant"
                   ? "Representative dish photo"
                   : "Representative market photo"}
             </span>
-            <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-surface/95 px-2.5 py-1 text-[11px] font-bold text-ink">
-              <Maximize2 className="h-3 w-3" strokeWidth={1.75} />
+            <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-[7px] bg-[var(--theme-overlay-light)] px-2.5 py-1 text-[11.5px] font-semibold text-ink">
+              <Maximize2 className="h-3 w-3" strokeWidth={1.5} />
               Zoom
             </span>
           </button>
@@ -322,11 +322,11 @@ export function PlaceDetailContent({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <h1
-              className={`${typography.titleClassName} text-[28px] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[32px]`}
+              className={`${typography.titleClassName} text-[26px] font-bold leading-[1.12] tracking-[-0.02em] text-ink sm:text-[30px]`}
             >
               {place.name}
             </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px] font-semibold text-ink-muted">
+            <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px] font-medium text-ink-muted">
               {place.nativeName ? (
                 <span
                   lang={typography.nativeLang}
@@ -339,7 +339,7 @@ export function PlaceDetailContent({
               {effectiveRating !== null ? (
                 <>
                   <span>·</span>
-                  <span className="inline-flex items-center gap-1 font-bold text-ink tabular-nums">
+                  <span className="inline-flex items-center gap-1 font-semibold text-ink tabular-nums">
                     <Star
                       className="h-3.5 w-3.5 text-saffron"
                       fill="currentColor"
@@ -376,16 +376,16 @@ export function PlaceDetailContent({
           <button
             type="button"
             onClick={() => onOpenMaps(effectivePlaceTarget)}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-[12px] bg-restaurant px-4 py-3 text-[14px] font-extrabold text-surface transition-colors hover:bg-restaurant/90 whitespace-nowrap"
+            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] bg-restaurant px-4 text-[14px] font-semibold text-on-restaurant transition-opacity hover:opacity-90 whitespace-nowrap"
           >
-            <Navigation className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+            <Navigation className="h-4 w-4 shrink-0" strokeWidth={1.5} />
             Directions
           </button>
 
           <button
             type="button"
             onClick={() => onToggleSaved(place)}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-[12px] border px-3.5 py-3 text-[13.5px] font-bold transition-colors whitespace-nowrap ${
+            className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] border px-3.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
               saved
                 ? "border-ink bg-ink text-canvas"
                 : "border-hairline bg-canvas text-ink hover:border-ink/40"
@@ -393,7 +393,7 @@ export function PlaceDetailContent({
           >
             <Bookmark
               className="h-4 w-4 shrink-0"
-              strokeWidth={1.75}
+              strokeWidth={1.5}
               fill={saved ? "currentColor" : "none"}
             />
             {saved ? "Saved" : "Save"}
@@ -402,16 +402,19 @@ export function PlaceDetailContent({
           <button
             type="button"
             onClick={handleShareLink}
-            className="inline-flex items-center justify-center gap-1.5 rounded-[12px] border border-hairline bg-canvas px-3.5 py-3 text-[13.5px] font-bold text-ink transition-colors hover:border-ink/40 whitespace-nowrap"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] border border-hairline bg-canvas px-3.5 text-[13.5px] font-semibold text-ink transition-colors hover:border-ink/40 whitespace-nowrap"
           >
             {copiedLink ? (
               <>
-                <Check className="h-4 w-4 shrink-0 text-open" strokeWidth={2} />
+                <Check
+                  className="h-4 w-4 shrink-0 text-open"
+                  strokeWidth={1.75}
+                />
                 Copied
               </>
             ) : (
               <>
-                <Link2 className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <Link2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                 Share
               </>
             )}
@@ -420,9 +423,9 @@ export function PlaceDetailContent({
           <button
             type="button"
             onClick={() => onSuggestEdit(place)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-[12px] border border-hairline bg-surface px-3.5 py-3 text-[13.5px] font-bold text-ink-muted transition-colors hover:border-ink/40 hover:text-ink whitespace-nowrap"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] border border-hairline bg-surface px-3.5 text-[13.5px] font-semibold text-ink-muted transition-colors hover:border-ink/40 hover:text-ink whitespace-nowrap"
           >
-            <Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+            <Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
             Edit
           </button>
         </div>
@@ -432,7 +435,7 @@ export function PlaceDetailContent({
           {secondaryMetadata.map((label) => (
             <span
               key={label}
-              className="rounded-full border border-hairline bg-canvas px-2.5 py-0.5 text-[11.5px] font-semibold text-ink-muted whitespace-nowrap"
+              className="rounded-[7px] border border-hairline bg-canvas px-2.5 py-0.5 text-[11.5px] font-medium text-ink-muted whitespace-nowrap"
             >
               {label}
             </span>
@@ -456,9 +459,9 @@ export function PlaceDetailContent({
       {externalItems.length > 0 ? (
         <section
           aria-label="External links"
-          className="rounded-[18px] border border-hairline bg-surface p-5 space-y-2.5"
+          className="space-y-2.5 rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)]"
         >
-          <h2 className="text-[13px] font-extrabold text-ink">
+          <h2 className="text-[13.5px] font-semibold text-ink">
             Menu &amp; links
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -468,12 +471,12 @@ export function PlaceDetailContent({
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-[10px] border border-hairline bg-canvas px-3.5 py-2 text-[13px] font-bold text-ink hover:border-ink/40 whitespace-nowrap"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[9px] border border-hairline bg-canvas px-3.5 text-[13px] font-semibold text-ink hover:border-ink/40 whitespace-nowrap"
               >
                 {item.label}
                 <ArrowUpRight
                   className="h-3.5 w-3.5 shrink-0"
-                  strokeWidth={1.75}
+                  strokeWidth={1.5}
                 />
               </a>
             ))}
@@ -484,9 +487,9 @@ export function PlaceDetailContent({
       {/* Location & Direct Device Navigation Card */}
       <section
         aria-label="Location and navigation"
-        className="space-y-3 rounded-[18px] border border-hairline bg-surface p-5 shadow-[0_8px_24px_rgba(80,55,20,0.06)]"
+        className="space-y-3 rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)]"
       >
-        <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold text-ink tabular-nums">
+        <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-ink tabular-nums">
           <MetroBadge line={place.nearestMetro.line} size="md" />
           <span>
             {ZONE_LABELS[place.zone]} · {place.nearestMetro.station} ·{" "}
@@ -495,7 +498,9 @@ export function PlaceDetailContent({
         </div>
 
         <div className="space-y-0.5">
-          <p className="text-[15px] font-bold text-ink">{effectiveAddress}</p>
+          <p className="text-[15px] font-semibold text-ink">
+            {effectiveAddress}
+          </p>
           <p className="font-mono text-[11.5px] text-ink-subtle tabular-nums">
             {effectiveCoords.lat.toFixed(6)}, {effectiveCoords.lng.toFixed(6)} (
             {formatCoordinates(effectiveCoords)})
@@ -506,24 +511,27 @@ export function PlaceDetailContent({
           <button
             type="button"
             onClick={() => onOpenMaps(effectivePlaceTarget)}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-[12px] bg-ink px-4 py-3 text-[14px] font-bold text-canvas transition-colors hover:bg-ink/90 whitespace-nowrap"
+            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] bg-ink px-4 text-[14px] font-semibold text-canvas transition-opacity hover:opacity-90 whitespace-nowrap"
           >
-            <Navigation className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+            <Navigation className="h-4 w-4 shrink-0" strokeWidth={1.5} />
             Open directions on device
           </button>
           <button
             type="button"
             onClick={handleCopyAddress}
-            className="inline-flex items-center justify-center gap-1.5 rounded-[12px] border border-hairline bg-canvas px-4 py-3 text-[13.5px] font-bold text-ink hover:border-ink/40 whitespace-nowrap"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] border border-hairline bg-canvas px-4 text-[13.5px] font-semibold text-ink hover:border-ink/40 whitespace-nowrap"
           >
             {copiedAddress ? (
               <>
-                <Check className="h-4 w-4 shrink-0 text-open" strokeWidth={2} />
+                <Check
+                  className="h-4 w-4 shrink-0 text-open"
+                  strokeWidth={1.75}
+                />
                 Copied
               </>
             ) : (
               <>
-                <Copy className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <Copy className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                 Copy address
               </>
             )}
@@ -629,7 +637,7 @@ export function PlaceDetailContent({
               open
               aria-modal="true"
               aria-label={`${place.name} photo viewer`}
-              className={`fixed inset-0 z-50 m-0 flex h-full w-full max-w-none max-h-none items-center justify-center border-0 bg-ink/85 p-4 ${
+              className={`fixed inset-0 z-50 m-0 flex h-full w-full max-w-none max-h-none items-center justify-center border-0 bg-[var(--theme-backdrop)] p-4 ${
                 lightboxExiting ? "animate-fade-out" : "animate-fade-in"
               }`}
             >
@@ -640,21 +648,21 @@ export function PlaceDetailContent({
                 className="fixed inset-0 cursor-default bg-transparent"
               />
               <div
-                className={`relative z-10 max-w-3xl overflow-hidden rounded-[18px] border border-canvas/20 bg-ink shadow-2xl ${
+                className={`relative z-10 max-w-3xl overflow-hidden rounded-[16px] border border-hairline bg-surface shadow-[var(--theme-shadow-floating)] ${
                   lightboxExiting ? "animate-zoom-out" : "animate-zoom-in"
                 }`}
               >
                 <img
                   src={renderedLightbox.url}
                   alt={renderedLightbox.caption}
-                  className="max-h-[80dvh] w-full object-contain"
+                  className="max-h-[80dvh] w-full bg-brief object-contain"
                 />
-                <div className="flex items-center justify-between gap-3 border-t border-canvas/15 bg-ink px-4 py-3 text-canvas">
+                <div className="flex items-center justify-between gap-3 border-t border-hairline bg-surface px-4 py-3 text-ink">
                   <div className="min-w-0">
-                    <p className="truncate text-[15px] font-bold">
+                    <p className="truncate text-[14.5px] font-semibold">
                       {renderedLightbox.caption}
                     </p>
-                    <p className="truncate text-[12px] text-canvas/70">
+                    <p className="truncate text-[12px] text-ink-muted">
                       {effectiveAddress}
                     </p>
                   </div>
@@ -662,9 +670,9 @@ export function PlaceDetailContent({
                     type="button"
                     onClick={() => setLightbox(null)}
                     aria-label="Close photo viewer"
-                    className="rounded-full border border-canvas/25 p-1.5 text-canvas hover:bg-canvas/15"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-canvas text-ink hover:border-ink/40"
                   >
-                    <X className="h-4 w-4" strokeWidth={1.75} />
+                    <X className="h-4 w-4" strokeWidth={1.5} />
                   </button>
                 </div>
               </div>
