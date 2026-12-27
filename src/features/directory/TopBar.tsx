@@ -19,22 +19,22 @@ export function TopBar({ totalCount, milanTime, onOpenSuggest }: TopBarProps) {
         <Link
           href="/"
           title="Back to milano asia home"
-          className="inline-flex min-w-0 items-center gap-2 text-[17px] font-bold tracking-[-0.02em] text-ink transition-colors hover:text-restaurant whitespace-nowrap"
+          className="inline-flex shrink-0 items-center gap-2 text-[17px] font-bold tracking-[-0.02em] text-ink transition-colors hover:opacity-80 whitespace-nowrap"
         >
           <span
             aria-hidden="true"
             className="h-2.5 w-2.5 shrink-0 rounded-full bg-restaurant"
           />
-          <span className="truncate">milano asia</span>
+          <span>milano asia</span>
         </Link>
 
-        <span className="hidden text-[12px] font-medium text-ink-subtle tabular-nums whitespace-nowrap sm:inline">
+        <span className="hidden truncate text-[12px] font-medium text-ink-subtle tabular-nums whitespace-nowrap sm:inline">
           {milanTime} · {countLabel}
         </span>
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <ThemeSwitcher compact />
+        <ThemeSwitcher compact iconOnly />
 
         <button
           type="button"

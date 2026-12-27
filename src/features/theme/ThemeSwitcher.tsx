@@ -6,9 +6,13 @@ import { THEMES } from "./themeConfig";
 
 interface ThemeSwitcherProps {
   compact?: boolean;
+  iconOnly?: boolean;
 }
 
-export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
+export function ThemeSwitcher({
+  compact = false,
+  iconOnly = false,
+}: ThemeSwitcherProps) {
   const { theme, setTheme } = useTheme();
 
   return (
@@ -26,10 +30,15 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
             key={item.id}
             type="button"
             aria-pressed={active}
+            aria-label={`${item.label} theme`}
             onClick={() => setTheme(item.id)}
             title={`Switch to ${item.label} theme`}
             className={`inline-flex h-full items-center justify-center gap-1.5 rounded-[9px] font-semibold transition-[background-color,color,box-shadow,transform] duration-200 active:scale-[0.97] whitespace-nowrap ${
-              compact ? "px-2 text-[11.5px]" : "px-2.5 text-[12.5px]"
+              iconOnly
+                ? "w-7 px-0 text-[11.5px]"
+                : compact
+                  ? "px-2 text-[11.5px]"
+                  : "px-2.5 text-[12.5px]"
             } ${
               active
                 ? "bg-ink text-canvas shadow-[var(--theme-shadow-btn)]"
@@ -37,9 +46,11 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
             }`}
           >
             <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-            <span className={compact ? "hidden sm:inline" : "inline"}>
-              {item.label}
-            </span>
+            {!iconOnly ? (
+              <span className={compact ? "hidden sm:inline" : "inline"}>
+                {item.label}
+              </span>
+            ) : null}
           </button>
         );
       })}
