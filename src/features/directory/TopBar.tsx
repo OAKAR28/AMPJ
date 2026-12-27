@@ -14,7 +14,7 @@ export function TopBar({ totalCount, milanTime, onOpenSuggest }: TopBarProps) {
   const countLabel = totalCount === 1 ? "1 spot" : `${totalCount} spots`;
 
   return (
-    <header className="flex h-14 items-center justify-between gap-2.5 border-b border-hairline bg-canvas px-4">
+    <header className="glass-surface flex h-14 items-center justify-between gap-2.5 border-x-0 border-t-0 px-4">
       <div className="flex min-w-0 items-center gap-2.5">
         <Link
           href="/"
@@ -39,7 +39,7 @@ export function TopBar({ totalCount, milanTime, onOpenSuggest }: TopBarProps) {
         <button
           type="button"
           onClick={onOpenSuggest}
-          className="inline-flex h-8 items-center gap-1.5 rounded-[9px] bg-ink px-3 text-[12.5px] font-semibold text-canvas transition-opacity hover:opacity-90 whitespace-nowrap"
+          className="btn-accent-glow inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3 text-[12.5px] font-semibold whitespace-nowrap"
         >
           <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
           Add spot

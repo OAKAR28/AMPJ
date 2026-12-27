@@ -1,5 +1,9 @@
 import { ThemeProvider } from "@/features/theme/ThemeProvider";
-import { THEME_IDS, THEME_STORAGE_KEY } from "@/features/theme/themeConfig";
+import {
+  DEFAULT_THEME,
+  THEME_IDS,
+  THEME_STORAGE_KEY,
+} from "@/features/theme/themeConfig";
 import type { Metadata, Viewport } from "next";
 import {
   DM_Sans,
@@ -64,12 +68,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FAF5EC",
+  themeColor: "#0C0C0C",
   width: "device-width",
   initialScale: 1,
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var k=${JSON.stringify(THEME_STORAGE_KEY)};var v=localStorage.getItem(k);var ok=${JSON.stringify(THEME_IDS)};if(v&&ok.indexOf(v)!==-1){document.documentElement.dataset.theme=v;}else{document.documentElement.dataset.theme="milan";}}catch(e){document.documentElement.dataset.theme="milan";}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var k=${JSON.stringify(THEME_STORAGE_KEY)};var v=localStorage.getItem(k);var ok=${JSON.stringify(THEME_IDS)};var d=${JSON.stringify(DEFAULT_THEME)};if(v&&ok.indexOf(v)!==-1){document.documentElement.dataset.theme=v;}else{document.documentElement.dataset.theme=d;if(v){localStorage.setItem(k,d);}}}catch(e){document.documentElement.dataset.theme=${JSON.stringify(DEFAULT_THEME)};}})();`;
 
 interface RootLayoutProps {
   children: ReactNode;
@@ -79,7 +83,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html
       lang="en"
-      data-theme="milan"
+      data-theme={DEFAULT_THEME}
       suppressHydrationWarning
       className={`${outfit.variable} ${dmSans.variable} ${ibmPlexMono.variable} ${notoSerifSc.variable} ${shipporiMincho.variable} ${notoSansKr.variable}`}
     >

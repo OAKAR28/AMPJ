@@ -124,7 +124,7 @@ export function ReportIssueModal({ place, onClose }: ReportIssueModalProps) {
         className="fixed inset-0 cursor-default bg-transparent"
       />
       <div
-        className={`relative z-10 w-full max-w-md overflow-hidden rounded-t-[18px] border border-hairline bg-surface shadow-[var(--theme-shadow-floating)] sm:rounded-[18px] ${
+        className={`glass-elevated relative z-10 w-full max-w-md overflow-hidden rounded-t-[18px] sm:rounded-[18px] ${
           isExiting ? "animate-zoom-out" : "animate-zoom-in"
         }`}
       >

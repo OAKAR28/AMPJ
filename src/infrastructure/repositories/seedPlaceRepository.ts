@@ -54,6 +54,7 @@ export interface InMemoryFeedbackStore {
   googleCache?: Record<string, GooglePlaceCacheRecord>;
   placesOverride?: Place[];
   deletedPlaceIds?: string[];
+  revokedSessions?: Record<string, number>;
 }
 
 interface NormalizedStore {
@@ -64,6 +65,7 @@ interface NormalizedStore {
   auditLogs: AdminAuditEntry[];
   googleCache: Record<string, GooglePlaceCacheRecord>;
   deletedPlaceIds: string[];
+  revokedSessions: Record<string, number>;
 }
 
 const GLOBAL_STORE_KEY = "__milanoAsiaAppStoreV2" as const;
@@ -106,6 +108,7 @@ function savePersistedStore(
       auditLogs: store.auditLogs,
       googleCache: store.googleCache,
       deletedPlaceIds: store.deletedPlaceIds,
+      revokedSessions: store.revokedSessions,
       placesOverride: [...places],
     };
     fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), "utf8");
@@ -129,6 +132,10 @@ function normalizeStore(raw: Partial<InMemoryFeedbackStore>): NormalizedStore {
     deletedPlaceIds: Array.isArray(raw.deletedPlaceIds)
       ? raw.deletedPlaceIds
       : [],
+    revokedSessions:
+      raw.revokedSessions && typeof raw.revokedSessions === "object"
+        ? raw.revokedSessions
+        : {},
   };
 }
 
@@ -634,6 +641,41 @@ export class SeedPlaceRepository implements IAppRepository {
 
   public async listAuditLogs(limit = 60): Promise<AdminAuditEntry[]> {
     return this.store.auditLogs.slice(-limit).reverse();
+  }
+
+  public async revokeAdminSession(
+    jti: string,
+    expiresAtMs: number,
+  ): Promise<void> {
+    const now = Date.now();
+    for (const [key, exp] of Object.entries(this.store.revokedSessions)) {
+      if (exp <= now) {
+        delete this.store.revokedSessions[key];
+      }
+    }
+    this.store.revokedSessions[jti] = expiresAtMs;
+    this.persist();
+  }
+
+  public async isAdminSessionRevoked(jti: string): Promise<boolean> {
+    const exp = this.store.revokedSessions[jti];
+    if (typeof exp !== "number") {
+      return false;
+    }
+    if (exp <= Date.now()) {
+      delete this.store.revokedSessions[jti];
+      return false;
+    }
+    return true;
+  }
+
+  public async countRecentFailedAdminLogins(windowMs: number): Promise<number> {
+    const cutoff = Date.now() - windowMs;
+    return this.store.auditLogs.filter(
+      (entry) =>
+        entry.action === "admin_login_failed" &&
+        new Date(entry.createdAt).getTime() >= cutoff,
+    ).length;
   }
 }
 

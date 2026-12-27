@@ -1,11 +1,16 @@
 import { IssueReportInputSchema } from "@/domain/entities/place.schema";
-import { scanPublicTextPayload } from "@/domain/services/securityScanner";
+import {
+  isHoneypotTriggered,
+  scanPublicTextPayload,
+} from "@/domain/services/securityScanner";
 import { getPlaceRepository } from "@/infrastructure/repositories";
 import {
   extractClientKey,
   writeEndpointLimiter,
 } from "@/infrastructure/security/rateLimit";
 import { type NextRequest, NextResponse } from "next/server";
+
+const MAX_BODY_BYTES = 16 * 1024;
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const rate = writeEndpointLimiter.check(
@@ -24,9 +29,25 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
   }
 
+  let rawText: string;
+  try {
+    rawText = await request.text();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid request payload" },
+      { status: 400 },
+    );
+  }
+  if (Buffer.byteLength(rawText, "utf8") > MAX_BODY_BYTES) {
+    return NextResponse.json(
+      { error: "Report payload is too large" },
+      { status: 413 },
+    );
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawText);
   } catch {
     return NextResponse.json(
       { error: "Request body must be valid JSON" },
@@ -41,6 +62,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         error: "Validation failed",
         details: parsed.error.flatten().fieldErrors,
       },
+      { status: 400 },
+    );
+  }
+
+  if (isHoneypotTriggered(parsed.data.companyWebsite)) {
+    return NextResponse.json(
+      { error: "Report blocked by automated security filter." },
       { status: 400 },
     );
   }

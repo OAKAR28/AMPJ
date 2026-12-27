@@ -10,6 +10,7 @@ import {
 } from "@/domain/entities/place.schema";
 import { useAnimatedPresence } from "@/features/ui/useAnimatedPresence";
 import { Check, MapPin, ShieldCheck, X } from "lucide-react";
+import Link from "next/link";
 import { type FormEvent, useEffect, useState } from "react";
 
 interface SuggestPlaceModalProps {
@@ -36,6 +37,7 @@ export function SuggestPlaceModal({ open, onClose }: SuggestPlaceModalProps) {
   const [openingHoursNote, setOpeningHoursNote] = useState("");
   const [websiteOrLink, setWebsiteOrLink] = useState("");
   const [submitterNote, setSubmitterNote] = useState("");
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [companyWebsite, setCompanyWebsite] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -123,6 +125,7 @@ export function SuggestPlaceModal({ open, onClose }: SuggestPlaceModalProps) {
     setOpeningHoursNote("");
     setWebsiteOrLink("");
     setSubmitterNote("");
+    setConsentAccepted(false);
     setCompanyWebsite("");
     onClose();
   }
@@ -205,7 +208,7 @@ export function SuggestPlaceModal({ open, onClose }: SuggestPlaceModalProps) {
         className="fixed inset-0 cursor-default bg-transparent"
       />
       <div
-        className={`relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-[18px] border border-hairline bg-surface shadow-[var(--theme-shadow-floating)] sm:rounded-[18px] ${
+        className={`glass-elevated relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-[18px] sm:rounded-[18px] ${
           isExiting ? "animate-zoom-out" : "animate-zoom-in"
         }`}
       >
@@ -485,6 +488,27 @@ export function SuggestPlaceModal({ open, onClose }: SuggestPlaceModalProps) {
               />
             </label>
 
+            <label className="flex items-start gap-2.5 rounded-[10px] border border-hairline bg-canvas/50 px-3.5 py-2.5 text-[12px] leading-snug text-ink-muted">
+              <input
+                type="checkbox"
+                required
+                checked={consentAccepted}
+                onChange={(e) => setConsentAccepted(e.target.checked)}
+                className="mt-0.5 shrink-0"
+              />
+              <span>
+                I confirm I am at least 14 years old in Italy (or 16 in the EU /
+                have guardian consent) and agree to the{" "}
+                <Link
+                  href="/legal"
+                  className="font-semibold text-ink underline underline-offset-4"
+                >
+                  Privacy &amp; Legal Notice
+                </Link>
+                .
+              </span>
+            </label>
+
             <p className="flex items-center gap-2 text-[12px] text-ink-subtle">
               <ShieldCheck
                 className="h-4 w-4 shrink-0 text-market"
@@ -507,14 +531,14 @@ export function SuggestPlaceModal({ open, onClose }: SuggestPlaceModalProps) {
               <button
                 type="button"
                 onClick={resetAndClose}
-                className="rounded-[12px] border border-hairline bg-surface px-4 py-2.5 text-[13.5px] font-bold text-ink-muted hover:text-ink"
+                className="btn-glass-hover inline-flex h-10 items-center rounded-[10px] px-4 text-[13.5px] font-semibold text-ink-muted hover:text-ink"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex h-10 items-center rounded-[10px] bg-restaurant px-5 text-[13.5px] font-semibold text-on-restaurant transition-opacity hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+                className="btn-accent-glow inline-flex h-10 items-center rounded-[10px] px-5 text-[13.5px] font-semibold disabled:opacity-50 whitespace-nowrap"
               >
                 {submitting ? "Sending..." : "Submit for review"}
               </button>

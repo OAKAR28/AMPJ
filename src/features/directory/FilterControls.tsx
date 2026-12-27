@@ -134,7 +134,7 @@ export function FilterControls({
   }
 
   return (
-    <div className="space-y-3 border-b border-hairline bg-canvas px-4 py-3.5">
+    <div className="space-y-3 border-b border-hairline px-4 py-3.5">
       {/* Search Input */}
       <form
         onSubmit={(event) => {
@@ -162,7 +162,7 @@ export function FilterControls({
           }}
           placeholder="Search dishes, spots, streets, or metro"
           aria-label="Search Milan Asian restaurants and markets"
-          className="h-10 w-full rounded-[10px] border border-hairline bg-surface pl-10 pr-10 text-[13.5px] text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
+          className="glass-pill h-10 w-full rounded-[10px] pl-10 pr-10 text-[13.5px] text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
         />
         {searchValue.length > 0 ? (
           <button

@@ -33,9 +33,9 @@ const nextConfig: NextConfig = {
               isProd
                 ? "script-src 'self' 'unsafe-inline' blob:"
                 : "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:",
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "font-src 'self' https://fonts.gstatic.com data:",
-              "img-src 'self' data: blob: https:",
+              "style-src 'self' 'unsafe-inline'",
+              "font-src 'self' data:",
+              "img-src 'self' data: blob:",
               "connect-src 'self' https://tiles.openfreemap.org https://*.openfreemap.org https://photon.komoot.io https://nominatim.openstreetmap.org",
               "worker-src 'self' blob:",
               "frame-ancestors 'none'",

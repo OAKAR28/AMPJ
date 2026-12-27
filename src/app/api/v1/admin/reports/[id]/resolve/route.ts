@@ -1,7 +1,7 @@
 import { getPlaceRepository } from "@/infrastructure/repositories";
 import {
   NOINDEX_SECURITY_HEADERS,
-  authenticateAdminRequest,
+  authenticateAdminRequestAsync,
   stealthNotFoundResponse,
   verifySameOriginForCookieMutation,
 } from "@/infrastructure/security/adminAuth";
@@ -19,7 +19,8 @@ export async function POST(
   request: NextRequest,
   context: RouteContext,
 ): Promise<NextResponse> {
-  const auth = authenticateAdminRequest(request);
+  const repo = getPlaceRepository();
+  const auth = await authenticateAdminRequestAsync(request, repo);
   if (!auth.authenticated) {
     return stealthNotFoundResponse();
   }
@@ -38,7 +39,6 @@ export async function POST(
   }
 
   const { id } = await context.params;
-  const repo = getPlaceRepository();
   const resolved = await repo.resolveReport(id);
   if (!resolved) {
     return NextResponse.json(

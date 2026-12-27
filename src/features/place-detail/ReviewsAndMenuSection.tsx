@@ -6,11 +6,12 @@ import type { LivePlaceMediaResult } from "@/infrastructure/providers/googlePlac
 import {
   ArrowUpRight,
   Camera,
-  Image as ImageIcon,
+  ExternalLink,
   MessageSquarePlus,
   Star,
   UtensilsCrossed,
 } from "lucide-react";
+import Link from "next/link";
 import { type FormEvent, useEffect, useState } from "react";
 
 interface ReviewsAndMenuSectionProps {
@@ -42,9 +43,18 @@ export function ReviewsAndMenuSection({
   const [dishOrdered, setDishOrdered] = useState("");
   const [comment, setComment] = useState("");
   const [menuPhotoUrl, setMenuPhotoUrl] = useState("");
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [companyWebsite, setCompanyWebsite] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  function extractSafeHost(rawUrl: string): string {
+    try {
+      return new URL(rawUrl).hostname.replace(/^www\./, "");
+    } catch {
+      return "external link";
+    }
+  }
 
   const externalLinks = buildReviewAndMenuLinks(place);
 
@@ -134,6 +144,7 @@ export function ReviewsAndMenuSection({
       setDishOrdered("");
       setComment("");
       setMenuPhotoUrl("");
+      setConsentAccepted(false);
       setCompanyWebsite("");
       setFormOpen(false);
       onNotify?.("Tasting note added");
@@ -152,7 +163,7 @@ export function ReviewsAndMenuSection({
   return (
     <section
       aria-label="Reviews and menu photos"
-      className="space-y-4 rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)]"
+      className="glass-surface space-y-4 rounded-[16px] p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
         <div className="flex items-center gap-2">
@@ -255,9 +266,14 @@ export function ReviewsAndMenuSection({
 
           {liveMedia.photos.length > 0 ? (
             <div className="space-y-2">
-              <p className="text-[12px] font-bold text-ink-muted">
-                Venue &amp; dish gallery
-              </p>
+              <div className="flex items-center justify-between gap-2 text-[12px]">
+                <p className="font-semibold text-ink-muted">
+                  Venue &amp; dish gallery
+                </p>
+                <span className="text-[11px] font-medium text-ink-subtle">
+                  Powered by Google
+                </span>
+              </div>
               <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
                 {liveMedia.photos.map((photo) => (
                   <button
@@ -267,11 +283,11 @@ export function ReviewsAndMenuSection({
                       onOpenPhoto(
                         photo.url,
                         photo.attribution
-                          ? `${place.name} · Photo by ${photo.attribution}`
-                          : `${place.name} · Verified Google venue photo`,
+                          ? `${place.name} · Photo by ${photo.attribution} (Google Maps)`
+                          : `${place.name} · Venue photo (Google Maps)`,
                       )
                     }
-                    className="group relative h-[92px] w-[124px] shrink-0 overflow-hidden rounded-[12px] border border-hairline bg-brief"
+                    className="group relative h-[96px] w-[132px] shrink-0 overflow-hidden rounded-[12px] border border-hairline bg-brief text-left"
                   >
                     <img
                       src={photo.url}
@@ -279,6 +295,11 @@ export function ReviewsAndMenuSection({
                       loading="lazy"
                       className="h-full w-full object-cover"
                     />
+                    {photo.attribution ? (
+                      <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-[var(--theme-overlay-dark)] px-2 py-0.5 text-[10px] font-medium text-[var(--theme-on-overlay-dark)]">
+                        © {photo.attribution}
+                      </span>
+                    ) : null}
                   </button>
                 ))}
               </div>
@@ -440,6 +461,27 @@ export function ReviewsAndMenuSection({
             />
           </div>
 
+          <label className="flex items-start gap-2.5 rounded-[10px] border border-hairline bg-surface/60 px-3 py-2.5 text-[12px] leading-snug text-ink-muted">
+            <input
+              type="checkbox"
+              required
+              checked={consentAccepted}
+              onChange={(event) => setConsentAccepted(event.target.checked)}
+              className="mt-0.5 shrink-0"
+            />
+            <span>
+              I confirm I am at least 14 years old in Italy (or 16 in the EU /
+              have guardian consent) and agree to the{" "}
+              <Link
+                href="/legal"
+                className="font-semibold text-ink underline underline-offset-4"
+              >
+                Privacy &amp; Legal Notice
+              </Link>
+              . Nicknames are encouraged.
+            </span>
+          </label>
+
           {formError ? (
             <p className="rounded-[10px] border border-closed/30 bg-tint-terracotta px-3 py-2 text-[12.5px] font-semibold text-closed">
               {formError}
@@ -465,36 +507,33 @@ export function ReviewsAndMenuSection({
         </form>
       ) : null}
 
-      {/* Shared Menu Photos */}
+      {/* Shared Menu Links (Click-through only — never auto-hotlinks untrusted images) */}
       {sharedMenuPhotos.length > 0 ? (
         <div className="space-y-2">
-          <p className="flex items-center gap-1.5 text-[12px] font-bold text-ink-muted">
-            <ImageIcon
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-muted">
+            <ExternalLink
               className="h-3.5 w-3.5 shrink-0 text-market"
               strokeWidth={1.5}
             />
-            Friend menu &amp; dish photos ({sharedMenuPhotos.length})
+            Friend-shared menu &amp; dish links ({sharedMenuPhotos.length})
           </p>
-          <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+          <div className="flex flex-wrap gap-2">
             {sharedMenuPhotos.map((entry) => (
-              <button
+              <a
                 key={entry.id}
-                type="button"
-                onClick={() =>
-                  onOpenPhoto(
-                    entry.menuPhotoUrl,
-                    `${place.name} · Shared by ${entry.authorName}${entry.dishOrdered ? ` (${entry.dishOrdered})` : ""}`,
-                  )
-                }
-                className="group relative h-[84px] w-[112px] shrink-0 overflow-hidden rounded-[12px] border border-hairline bg-brief"
+                href={entry.menuPhotoUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="btn-glass-hover inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[12px] font-medium text-ink"
               >
-                <img
-                  src={entry.menuPhotoUrl}
-                  alt={`${place.name} shared by ${entry.authorName}`}
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-              </button>
+                <span>
+                  {entry.dishOrdered || `Menu link by ${entry.authorName}`}
+                </span>
+                <span className="text-[11px] text-ink-subtle">
+                  ({extractSafeHost(entry.menuPhotoUrl)})
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+              </a>
             ))}
           </div>
         </div>

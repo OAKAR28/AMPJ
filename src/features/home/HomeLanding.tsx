@@ -317,12 +317,16 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
     : null;
 
   return (
-    <div className="min-h-dvh overflow-x-clip bg-canvas text-ink">
-      {/* Hero Surface */}
+    <div className="min-h-dvh overflow-x-clip text-ink">
+      {/* Glass-Gradient Hero Surface with Subtle Drifting Ambient Orbs */}
       <div className="relative overflow-hidden border-b border-hairline">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-[280px] w-[280px] rounded-full bg-sand sm:-right-28 sm:-top-28 sm:h-[380px] sm:w-[380px] lg:-right-32 lg:-top-36 lg:h-[440px] lg:w-[440px]"
+          className="ambient-orb-1 pointer-events-none absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full blur-2xl sm:-right-28 sm:-top-28 sm:h-[460px] sm:w-[460px] lg:-right-28 lg:-top-32 lg:h-[520px] lg:w-[520px]"
+        />
+        <div
+          aria-hidden="true"
+          className="ambient-orb-2 pointer-events-none absolute -left-24 bottom-0 h-[280px] w-[280px] rounded-full blur-2xl sm:h-[360px] sm:w-[360px]"
         />
 
         {/* Quiet Single-Row Navigation Header */}
@@ -333,7 +337,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
           >
             <span
               aria-hidden="true"
-              className="h-3 w-3 shrink-0 rounded-full bg-restaurant"
+              className="h-3 w-3 shrink-0 rounded-full bg-restaurant shadow-[var(--theme-accent-glow)]"
             />
             milano asia
           </Link>
@@ -379,7 +383,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
             </button>
             <Link
               href="/explore"
-              className="inline-flex h-9 items-center rounded-[10px] bg-ink px-4 text-[13.5px] font-semibold text-canvas transition-colors hover:opacity-90 whitespace-nowrap"
+              className="btn-accent-glow inline-flex h-9 items-center rounded-[10px] px-4 text-[13.5px] font-semibold whitespace-nowrap"
             >
               Open map
             </Link>
@@ -428,7 +432,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
               hours, and one-tap device directions.
             </p>
 
-            {/* Quick Shortcut Pills (Balanced Single Row on Desktop, 2x2 on Mobile) */}
+            {/* Quick Shortcut Pills (Frosted Glass Hover Pills) */}
             <div className="flex flex-wrap gap-2">
               {QUICK_PILLS.map((pill) => {
                 const Icon = pill.icon;
@@ -436,7 +440,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                   <Link
                     key={pill.label}
                     href={pill.href}
-                    className="inline-flex h-9 items-center gap-2 rounded-[10px] border border-hairline bg-surface px-3.5 text-[13px] font-medium text-ink-muted transition-colors hover:border-ink/40 hover:text-ink whitespace-nowrap"
+                    className="btn-glass-hover inline-flex h-9 items-center gap-2 rounded-[10px] px-3.5 text-[13px] font-medium text-ink-muted hover:text-ink whitespace-nowrap"
                   >
                     <Icon
                       className="h-4 w-4 shrink-0 text-ink-muted"
@@ -448,11 +452,11 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
               })}
             </div>
 
-            {/* Matched-Height Primary & Secondary Actions */}
+            {/* Matched-Height Gradient Shimmer & Frosted Glass Actions */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/explore"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-restaurant px-5 text-[14.5px] font-semibold text-on-restaurant transition-opacity hover:opacity-90 whitespace-nowrap"
+                className="btn-accent-glow inline-flex h-11 items-center justify-center gap-2 rounded-[11px] px-5 text-[14.5px] font-semibold whitespace-nowrap"
               >
                 <Compass className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                 Explore live map
@@ -460,7 +464,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
               <button
                 type="button"
                 onClick={() => setSuggestOpen(true)}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-hairline-dashed bg-surface px-5 text-[14.5px] font-semibold text-ink transition-colors hover:border-ink hover:bg-brief whitespace-nowrap"
+                className="btn-glass-hover inline-flex h-11 items-center justify-center gap-2 rounded-[11px] px-5 text-[14.5px] font-semibold text-ink whitespace-nowrap"
               >
                 <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                 Suggest a spot
@@ -471,7 +475,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
             <div ref={searchBoxRef} className="relative z-30 max-w-lg pt-1">
               <form
                 onSubmit={handleHeroSearch}
-                className="flex items-center gap-2 rounded-[12px] border border-hairline bg-surface p-1.5 shadow-[var(--theme-shadow-card)] focus-within:border-ink"
+                className="glass-surface flex items-center gap-2 rounded-[13px] p-1.5 focus-within:border-ink"
               >
                 <Search
                   aria-hidden="true"
@@ -591,8 +595,8 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
             </div>
           </div>
 
-          {/* Right Column: Unified Architectural District Board */}
-          <div className="relative z-10 overflow-hidden rounded-[18px] border border-hairline bg-surface shadow-[var(--theme-shadow-elevated)]">
+          {/* Right Column: Unified Frosted-Glass District Board */}
+          <div className="glass-elevated relative z-10 overflow-hidden rounded-[20px]">
             {/* Header Strip */}
             <div className="flex items-center justify-between gap-3 border-b border-hairline px-5 py-4 sm:px-6">
               <div>
@@ -701,7 +705,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
 
                 <Link
                   href="/explore?openNow=1"
-                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-ink px-3.5 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90 whitespace-nowrap"
+                  className="btn-accent-glow inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] px-3.5 text-[13px] font-semibold whitespace-nowrap"
                 >
                   See open
                   <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -743,7 +747,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                 <Link
                   key={item.zone}
                   href={`/explore?zone=${item.zone}`}
-                  className="group flex flex-col justify-between rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)] transition-colors hover:border-ink/40"
+                  className="glass-surface glass-card-hover group flex flex-col justify-between rounded-[16px] p-5"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -821,7 +825,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                 return (
                   <article
                     key={place.id}
-                    className="flex flex-col overflow-hidden rounded-[16px] border border-hairline bg-surface shadow-[var(--theme-shadow-card)] transition-colors hover:border-ink/35"
+                    className="glass-surface glass-card-hover flex flex-col overflow-hidden rounded-[16px]"
                   >
                     <Link
                       href={`/place/${place.slug}`}
@@ -919,7 +923,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                           type="button"
                           onClick={() => openNativeDirections(place)}
                           aria-label={`Directions to ${place.name}`}
-                          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] border border-hairline bg-canvas px-3 text-[12.5px] font-semibold text-ink transition-colors hover:border-ink whitespace-nowrap"
+                          className="btn-glass-hover inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] px-3 text-[12.5px] font-semibold text-ink whitespace-nowrap"
                         >
                           <Navigation
                             className="h-3.5 w-3.5 shrink-0"
@@ -937,50 +941,70 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
         </section>
       </main>
 
-      {/* Clean Quiet Footer */}
+      {/* Clean Quiet Footer with EU/IT Legal & Data Attribution */}
       <footer className="py-10">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-5 sm:px-8 md:flex-row md:items-center">
-          <div className="max-w-lg space-y-2">
-            <div className="inline-flex items-center gap-2 text-[16px] font-bold tracking-[-0.02em] text-ink">
-              <span
-                aria-hidden="true"
-                className="h-2.5 w-2.5 rounded-full bg-restaurant"
-              />
-              milano asia
+        <div className="mx-auto max-w-6xl space-y-6 px-5 sm:px-8">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+            <div className="max-w-lg space-y-2">
+              <div className="inline-flex items-center gap-2 text-[16px] font-bold tracking-[-0.02em] text-ink">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-full bg-restaurant"
+                />
+                milano asia
+              </div>
+              <p className="text-[13.5px] leading-[1.6] text-ink-muted">
+                A strictly Asian Milan dining and supermarket guide. Friend
+                additions and edits are security-scanned and reviewed before
+                going live.
+              </p>
             </div>
-            <p className="text-[13.5px] leading-[1.6] text-ink-muted">
-              A strictly Asian Milan dining and supermarket guide. Friend
-              additions and edits are reviewed before going live to keep hours,
-              pins, and listings clean.
-            </p>
+
+            <div className="flex flex-wrap items-center gap-2 text-[13.5px] font-semibold">
+              <Link
+                href="/explore"
+                className="btn-glass-hover inline-flex h-9 items-center rounded-[10px] px-3.5 text-ink whitespace-nowrap"
+              >
+                Explore map
+              </Link>
+              <Link
+                href="/explore?kind=restaurant"
+                className="btn-glass-hover inline-flex h-9 items-center rounded-[10px] px-3.5 text-ink whitespace-nowrap"
+              >
+                Restaurants
+              </Link>
+              <Link
+                href="/explore?kind=market"
+                className="btn-glass-hover inline-flex h-9 items-center rounded-[10px] px-3.5 text-ink whitespace-nowrap"
+              >
+                Markets
+              </Link>
+              <button
+                type="button"
+                onClick={() => setSuggestOpen(true)}
+                className="btn-accent-glow inline-flex h-9 items-center rounded-[10px] px-4 whitespace-nowrap"
+              >
+                Suggest a spot
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-[13.5px] font-semibold">
-            <Link
-              href="/explore"
-              className="inline-flex h-9 items-center rounded-[10px] border border-hairline bg-surface px-3.5 text-ink transition-colors hover:border-ink/40 whitespace-nowrap"
-            >
-              Explore map
-            </Link>
-            <Link
-              href="/explore?kind=restaurant"
-              className="inline-flex h-9 items-center rounded-[10px] border border-hairline bg-surface px-3.5 text-ink transition-colors hover:border-ink/40 whitespace-nowrap"
-            >
-              Restaurants
-            </Link>
-            <Link
-              href="/explore?kind=market"
-              className="inline-flex h-9 items-center rounded-[10px] border border-hairline bg-surface px-3.5 text-ink transition-colors hover:border-ink/40 whitespace-nowrap"
-            >
-              Markets
-            </Link>
-            <button
-              type="button"
-              onClick={() => setSuggestOpen(true)}
-              className="inline-flex h-9 items-center rounded-[10px] bg-ink px-4 text-canvas transition-opacity hover:opacity-90 whitespace-nowrap"
-            >
-              Suggest a spot
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-5 text-[12px] text-ink-subtle">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <Link
+                href="/legal"
+                className="font-medium text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
+              >
+                Privacy, Cookies &amp; Legal (GDPR / IT)
+              </Link>
+              <span>Zero tracking cookies</span>
+              <span>14+ Italy / 16+ EU submissions</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>Live hours &amp; photos Powered by Google</span>
+              <span>·</span>
+              <span>Map data © OpenStreetMap contributors</span>
+            </div>
           </div>
         </div>
       </footer>

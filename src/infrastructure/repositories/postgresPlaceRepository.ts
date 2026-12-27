@@ -25,6 +25,7 @@ import { MILAN_SEED_PLACES } from "@/infrastructure/data/milanSeed";
 import {
   BOOTSTRAP_TABLES_SQL,
   adminAuditLogsTable,
+  adminRevokedSessionsTable,
   changeRequestsTable,
   issueReportsTable,
   placeReviewsTable,
@@ -36,9 +37,11 @@ import {
   desc,
   eq,
   gt,
+  gte,
   inArray,
   isNotNull,
   isNull,
+  lt,
   sql,
 } from "drizzle-orm";
 import { type PostgresJsDatabase, drizzle } from "drizzle-orm/postgres-js";
@@ -840,5 +843,54 @@ export class PostgresPlaceRepository implements IAppRepository {
       summary: row.summary,
       createdAt: row.createdAt.toISOString(),
     }));
+  }
+
+  public async revokeAdminSession(
+    jti: string,
+    expiresAtMs: number,
+  ): Promise<void> {
+    await this.ensureInitialized();
+    const now = new Date();
+    await this.db
+      .delete(adminRevokedSessionsTable)
+      .where(lt(adminRevokedSessionsTable.expiresAt, now));
+    await this.db
+      .insert(adminRevokedSessionsTable)
+      .values({
+        jti,
+        expiresAt: new Date(expiresAtMs),
+        createdAt: now,
+      })
+      .onConflictDoNothing();
+  }
+
+  public async isAdminSessionRevoked(jti: string): Promise<boolean> {
+    await this.ensureInitialized();
+    const rows = await this.db
+      .select({ jti: adminRevokedSessionsTable.jti })
+      .from(adminRevokedSessionsTable)
+      .where(
+        and(
+          eq(adminRevokedSessionsTable.jti, jti),
+          gt(adminRevokedSessionsTable.expiresAt, new Date()),
+        ),
+      )
+      .limit(1);
+    return rows.length > 0;
+  }
+
+  public async countRecentFailedAdminLogins(windowMs: number): Promise<number> {
+    await this.ensureInitialized();
+    const cutoff = new Date(Date.now() - windowMs);
+    const rows = await this.db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(adminAuditLogsTable)
+      .where(
+        and(
+          eq(adminAuditLogsTable.action, "admin_login_failed"),
+          gte(adminAuditLogsTable.createdAt, cutoff),
+        ),
+      );
+    return rows[0]?.count ?? 0;
   }
 }

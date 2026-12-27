@@ -120,6 +120,13 @@ CREATE TABLE IF NOT EXISTS admin_audit_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS admin_audit_logs_created_idx ON admin_audit_logs (created_at);
+
+CREATE TABLE IF NOT EXISTS admin_revoked_sessions (
+  jti TEXT PRIMARY KEY,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS admin_revoked_expires_idx ON admin_revoked_sessions (expires_at);
 `;
 
 async function main() {
@@ -165,6 +172,13 @@ async function main() {
       `;
       seeded += 1;
     }
+
+    // Remove any legacy local stock image paths for clean SVG fallback
+    await sql`
+      UPDATE places
+      SET thumbnail_url = NULL, photo_source = NULL, updated_at = NOW()
+      WHERE thumbnail_url LIKE '/images/places/%'
+    `;
 
     const [{ count }] = await sql`SELECT count(*)::int AS count FROM places WHERE deleted_at IS NULL`;
     console.log(JSON.stringify({ status: "ok", attemptedSeed: seeded, activePlaces: count }));

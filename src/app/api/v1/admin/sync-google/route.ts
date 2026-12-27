@@ -2,7 +2,7 @@ import { fetchLiveGooglePlaceMedia } from "@/infrastructure/providers/googlePlac
 import { getPlaceRepository } from "@/infrastructure/repositories";
 import {
   NOINDEX_SECURITY_HEADERS,
-  authenticateAdminRequest,
+  authenticateAdminRequestAsync,
   stealthNotFoundResponse,
   verifySameOriginForCookieMutation,
 } from "@/infrastructure/security/adminAuth";
@@ -22,7 +22,8 @@ const SyncGoogleBodySchema = z
   .optional();
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const auth = authenticateAdminRequest(request);
+  const repo = getPlaceRepository();
+  const auth = await authenticateAdminRequestAsync(request, repo);
   if (!auth.authenticated) {
     return stealthNotFoundResponse();
   }
@@ -79,7 +80,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
   }
 
-  const repo = getPlaceRepository();
   const limit = parsed.data?.limit ?? 10;
   const force = parsed.data?.force ?? false;
 

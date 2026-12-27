@@ -226,7 +226,7 @@ export function PlaceDetailContent({
   return (
     <article className="animate-fade-in-up space-y-5">
       {/* Main Header Card */}
-      <div className="space-y-4 rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)]">
+      <div className="glass-elevated space-y-4 rounded-[18px] p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span
@@ -376,7 +376,7 @@ export function PlaceDetailContent({
           <button
             type="button"
             onClick={() => onOpenMaps(effectivePlaceTarget)}
-            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] bg-restaurant px-4 text-[14px] font-semibold text-on-restaurant transition-opacity hover:opacity-90 whitespace-nowrap"
+            className="btn-accent-glow inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] px-4 text-[14px] font-semibold whitespace-nowrap"
           >
             <Navigation className="h-4 w-4 shrink-0" strokeWidth={1.5} />
             Directions
@@ -385,10 +385,10 @@ export function PlaceDetailContent({
           <button
             type="button"
             onClick={() => onToggleSaved(place)}
-            className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] border px-3.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
+            className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-3.5 text-[13.5px] font-semibold transition-all duration-150 whitespace-nowrap ${
               saved
-                ? "border-ink bg-ink text-canvas"
-                : "border-hairline bg-canvas text-ink hover:border-ink/40"
+                ? "border border-ink bg-ink text-canvas shadow-[var(--theme-shadow-btn)]"
+                : "btn-glass-hover text-ink"
             }`}
           >
             <Bookmark
@@ -402,7 +402,7 @@ export function PlaceDetailContent({
           <button
             type="button"
             onClick={handleShareLink}
-            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] border border-hairline bg-canvas px-3.5 text-[13.5px] font-semibold text-ink transition-colors hover:border-ink/40 whitespace-nowrap"
+            className="btn-glass-hover inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-3.5 text-[13.5px] font-semibold text-ink whitespace-nowrap"
           >
             {copiedLink ? (
               <>
@@ -423,7 +423,7 @@ export function PlaceDetailContent({
           <button
             type="button"
             onClick={() => onSuggestEdit(place)}
-            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] border border-hairline bg-surface px-3.5 text-[13.5px] font-semibold text-ink-muted transition-colors hover:border-ink/40 hover:text-ink whitespace-nowrap"
+            className="btn-glass-hover inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-3.5 text-[13.5px] font-semibold text-ink-muted hover:text-ink whitespace-nowrap"
           >
             <Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
             Edit
@@ -459,7 +459,7 @@ export function PlaceDetailContent({
       {externalItems.length > 0 ? (
         <section
           aria-label="External links"
-          className="space-y-2.5 rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)]"
+          className="glass-surface space-y-2.5 rounded-[16px] p-5"
         >
           <h2 className="text-[13.5px] font-semibold text-ink">
             Menu &amp; links
@@ -487,7 +487,7 @@ export function PlaceDetailContent({
       {/* Location & Direct Device Navigation Card */}
       <section
         aria-label="Location and navigation"
-        className="space-y-3 rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)]"
+        className="glass-surface space-y-3 rounded-[16px] p-5"
       >
         <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-ink tabular-nums">
           <MetroBadge line={place.nearestMetro.line} size="md" />
@@ -607,26 +607,41 @@ export function PlaceDetailContent({
         </section>
       ) : null}
 
-      {/* Verification Footer */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4 text-[12.5px] font-semibold text-ink-subtle tabular-nums">
-        <span>Last checked {place.lastVerified}</span>
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => onSuggestEdit(place)}
-            className="inline-flex items-center gap-1 text-ink hover:text-restaurant whitespace-nowrap"
+      {/* Verification & Legal Attribution Footer */}
+      <footer className="space-y-2 border-t border-hairline pt-4 text-[12px] font-medium text-ink-subtle tabular-nums">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span>
+            Last checked {place.lastVerified} · Hours &amp; photos Powered by
+            Google
+          </span>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => onSuggestEdit(place)}
+              className="inline-flex items-center gap-1 text-ink hover:text-restaurant whitespace-nowrap"
+            >
+              <Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+              Suggest an edit
+            </button>
+            <button
+              type="button"
+              onClick={() => onReportIssue(place)}
+              className="inline-flex items-center gap-1 text-ink-muted hover:text-closed whitespace-nowrap"
+            >
+              <Flag className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+              Report / takedown
+            </button>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px]">
+          <Link
+            href="/legal"
+            className="text-ink-muted underline underline-offset-4 hover:text-ink"
           >
-            <Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-            Suggest an edit
-          </button>
-          <button
-            type="button"
-            onClick={() => onReportIssue(place)}
-            className="inline-flex items-center gap-1 text-ink-muted hover:text-closed whitespace-nowrap"
-          >
-            <Flag className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-            Report issue
-          </button>
+            Privacy, Cookies &amp; Legal (GDPR / IT)
+          </Link>
+          <span>·</span>
+          <span>© OpenStreetMap contributors</span>
         </div>
       </footer>
 

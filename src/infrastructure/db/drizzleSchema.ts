@@ -187,6 +187,18 @@ export const adminAuditLogsTable = pgTable(
   (table) => [index("admin_audit_logs_created_idx").on(table.createdAt)],
 );
 
+export const adminRevokedSessionsTable = pgTable(
+  "admin_revoked_sessions",
+  {
+    jti: text("jti").primaryKey(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("admin_revoked_expires_idx").on(table.expiresAt)],
+);
+
 /**
  * Idempotent DDL so a brand-new Neon or Supabase Postgres database works
  * immediately with zero PostGIS extensions required.
@@ -288,4 +300,11 @@ CREATE TABLE IF NOT EXISTS admin_audit_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS admin_audit_logs_created_idx ON admin_audit_logs (created_at);
+
+CREATE TABLE IF NOT EXISTS admin_revoked_sessions (
+  jti TEXT PRIMARY KEY,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS admin_revoked_expires_idx ON admin_revoked_sessions (expires_at);
 `;

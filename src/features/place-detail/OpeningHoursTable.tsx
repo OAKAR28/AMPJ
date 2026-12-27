@@ -35,7 +35,7 @@ export function OpeningHoursTable({
   return (
     <section
       aria-label="Opening hours"
-      className="space-y-3 rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)]"
+      className="glass-surface space-y-3 rounded-[16px] p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[14px] font-semibold text-ink">

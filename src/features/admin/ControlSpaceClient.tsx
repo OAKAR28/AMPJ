@@ -221,8 +221,8 @@ export function ControlSpaceClient({
 
   if (!authenticated) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-canvas px-4 py-12 text-ink">
-        <div className="w-full max-w-md rounded-[16px] border border-hairline bg-surface p-8 shadow-[var(--theme-shadow-elevated)]">
+      <div className="flex min-h-dvh items-center justify-center px-4 py-12 text-ink">
+        <div className="glass-elevated w-full max-w-md rounded-[18px] p-8">
           <div className="mb-6 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] bg-ink text-canvas">
@@ -289,8 +289,8 @@ export function ControlSpaceClient({
   );
 
   return (
-    <div className="min-h-dvh bg-canvas text-ink">
-      <header className="border-b border-hairline bg-surface">
+    <div className="min-h-dvh text-ink">
+      <header className="glass-surface border-x-0 border-t-0">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
           <div className="flex items-center gap-3">
             <span className="h-3.5 w-3.5 rounded-full bg-restaurant" />

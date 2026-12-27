@@ -21,21 +21,18 @@ const ALLOWED_RASTER_MIME_TYPES = new Set([
   "image/avif",
 ]);
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-const NEGATIVE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const PHOTO_REF_TTL_MS = 24 * 60 * 60 * 1000;
 
-function redirectToLocalFallback(
-  request: NextRequest,
-  fallbackPath: string | null,
-): NextResponse {
-  const safePath = fallbackPath?.startsWith("/images/places/")
-    ? fallbackPath
-    : "/images/places/food-noodles.jpg";
-  return NextResponse.redirect(new URL(safePath, request.url), {
-    status: 302,
-    headers: {
-      "Cache-Control": "public, max-age=3600",
+function unavailablePhotoResponse(): NextResponse {
+  return NextResponse.json(
+    { error: "Photo unavailable" },
+    {
+      status: 404,
+      headers: {
+        "Cache-Control": "private, max-age=1800",
+      },
     },
-  });
+  );
 }
 
 async function fetchSafeGoogleImage(
@@ -115,11 +112,12 @@ async function fetchSafeGoogleImage(
 }
 
 /**
- * Quota-safe, SSRF- and XSS-hardened Google Places photo proxy:
+ * SSRF-, XSS-, and Google Maps Platform ToS-compliant photo proxy:
  * - Resolves Google CDN URIs strictly server-side with host allowlisting.
  * - Strictly allows raster image MIME types only (never SVG).
- * - Enforces a 5 MB streaming cap and 30-day CDN caching so ~120 venues stay
- *   well under Google's 1,000/month free Photo SKU.
+ * - Never re-hosts or permanently stores image binaries on a shared CDN
+ *   (browser-private HTTP caching only).
+ * - Preserves photographer attribution via X-Photo-Attribution header.
  */
 export async function GET(
   request: NextRequest,
@@ -153,17 +151,20 @@ export async function GET(
     Number.isFinite(rawIndex) && rawIndex >= 0 && rawIndex <= 2 ? rawIndex : 0;
 
   if (!process.env.GOOGLE_PLACES_API_KEY?.trim()) {
-    return redirectToLocalFallback(request, place.thumbnailUrl);
+    return unavailablePhotoResponse();
   }
 
   let cache = await repo.getGoogleCache(place.id);
+  const cacheAgeMs = cache
+    ? Date.now() - new Date(cache.syncedAt).getTime()
+    : Number.POSITIVE_INFINITY;
   const cacheFresh =
     cache !== null &&
-    Date.now() - new Date(cache.syncedAt).getTime() < NEGATIVE_CACHE_TTL_MS;
+    Number.isFinite(cacheAgeMs) &&
+    cacheAgeMs < PHOTO_REF_TTL_MS;
 
-  if (!cache || (!cacheFresh && cache.photos.length === 0)) {
+  if (!cache || !cacheFresh) {
     const live = await fetchLiveGooglePlaceMedia(place);
-    // Persist even empty photo results so photo-less venues don't trigger repeated searches
     await repo.saveGoogleEnrichment(place.id, live);
     cache = {
       photos: live.photoRefs,
@@ -174,14 +175,13 @@ export async function GET(
 
   const ref = cache.photos[photoIndex];
   if (!ref) {
-    return redirectToLocalFallback(request, place.thumbnailUrl);
+    return unavailablePhotoResponse();
   }
 
   try {
     let remoteUri = await resolveGooglePhotoMediaUri(ref.name, 1080);
     let fetched = remoteUri ? await fetchSafeGoogleImage(remoteUri) : null;
 
-    // Retry once with a fresh resolve if Google expired a cached short-lived URI
     if (!fetched) {
       remoteUri = await resolveGooglePhotoMediaUri(ref.name, 1080, {
         bypassCache: true,
@@ -190,19 +190,23 @@ export async function GET(
     }
 
     if (!fetched) {
-      return redirectToLocalFallback(request, place.thumbnailUrl);
+      return unavailablePhotoResponse();
+    }
+
+    const headers: Record<string, string> = {
+      "Content-Type": fetched.contentType,
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "private, max-age=3600",
+    };
+    if (ref.attribution) {
+      headers["X-Photo-Attribution"] = ref.attribution.replace(/[\r\n]/g, " ");
     }
 
     return new NextResponse(Buffer.from(fetched.bytes), {
       status: 200,
-      headers: {
-        "Content-Type": fetched.contentType,
-        "X-Content-Type-Options": "nosniff",
-        "Cache-Control":
-          "public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400",
-      },
+      headers,
     });
   } catch {
-    return redirectToLocalFallback(request, place.thumbnailUrl);
+    return unavailablePhotoResponse();
   }
 }

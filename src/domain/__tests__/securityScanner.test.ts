@@ -122,7 +122,7 @@ describe("deterministic security scanner", () => {
     expect(bot.flags.some((f) => f.code === "HONEYPOT_TRIGGERED")).toBe(true);
   });
 
-  it("blocks IPv4, IPv6-mapped IPv4, metadata SSRF hosts, encoded SVG, and flags shorteners", () => {
+  it("blocks IPv4, IPv6-mapped IPv4, integer/hex/octal SSRF, data/SVG, encoded XSS, and flags shorteners", () => {
     expect(
       scanUntrustedUrl("http://169.254.169.254/latest/meta-data", "url").some(
         (f) => f.code === "SSRF_PRIVATE_HOST",
@@ -130,6 +130,26 @@ describe("deterministic security scanner", () => {
     ).toBe(true);
     expect(
       scanUntrustedUrl("https://127.0.0.1:8080/admin", "url").some(
+        (f) => f.code === "SSRF_PRIVATE_HOST",
+      ),
+    ).toBe(true);
+    expect(
+      scanUntrustedUrl("https://2130706433/admin", "url").some(
+        (f) => f.code === "SSRF_PRIVATE_HOST",
+      ),
+    ).toBe(true);
+    expect(
+      scanUntrustedUrl("https://0x7f000001/admin", "url").some(
+        (f) => f.code === "SSRF_PRIVATE_HOST",
+      ),
+    ).toBe(true);
+    expect(
+      scanUntrustedUrl("https://0177.0.0.1/admin", "url").some(
+        (f) => f.code === "SSRF_PRIVATE_HOST",
+      ),
+    ).toBe(true);
+    expect(
+      scanUntrustedUrl("https://metadata.google.internal/", "url").some(
         (f) => f.code === "SSRF_PRIVATE_HOST",
       ),
     ).toBe(true);
@@ -153,6 +173,26 @@ describe("deterministic security scanner", () => {
         (f) => f.code === "URL_SHORTENER",
       ),
     ).toBe(true);
+
+    const svgData = scanPublicTextPayload({
+      texts: [
+        {
+          field: "comment",
+          value: "data:image/svg+xml;base64,PHN2Zz4=",
+        },
+      ],
+    });
+    expect(svgData.verdict).toBe("blocked");
+
+    const encodedXss = scanPublicTextPayload({
+      texts: [{ field: "comment", value: "Try %3cscript%3ealert(1)" }],
+    });
+    expect(encodedXss.verdict).toBe("blocked");
+
+    const protoPollute = scanPublicTextPayload({
+      texts: [{ field: "name", value: "Ramen __proto__ shop" }],
+    });
+    expect(protoPollute.verdict).toBe("blocked");
   });
 
   it("warns on Unicode bidi control chars, non-Asian keywords, and duplicates", () => {

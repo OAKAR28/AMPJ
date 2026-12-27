@@ -2,158 +2,192 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 /* ==========================================================================
-   Theme Palettes — Milan (default), Dark, Sakura, Chinese Culture
-   Every theme uses one cohesive neutral ramp, 3 AA-contrast text roles,
-   one primary accent, one market secondary, and theme-matched depth.
+   Milano Asia Dual Glass-Gradient Theme System
+   1. Dark (default): Exact #0c0c0c, #dfdfdf, #646363 monochrome obsidian glass
+   2. Sakura: Kyoto spring rose-blossom gradients + frosted rose-quartz glass
    ========================================================================== */
 
 :root,
-:root[data-theme="milan"] {
-  color-scheme: light;
-  --theme-canvas: #faf5ec;
-  --theme-sand: #efe1cb;
-  --theme-surface: #ffffff;
-  --theme-brief: #f3ebdd;
-  --theme-ink: #2b2118;
-  --theme-ink-muted: #5e4f40;
-  --theme-ink-subtle: #7d6d5b;
-  --theme-hairline: #e6dac7;
-  --theme-hairline-dashed: #d4c3a8;
-
-  --theme-restaurant: #bc4b26;
-  --theme-on-restaurant: #ffffff;
-  --theme-market: #586d4d;
-  --theme-on-market: #ffffff;
-  --theme-saffron: #c98a1a;
-  --theme-navigli: #456274;
-  --theme-open: #366136;
-  --theme-on-open: #ffffff;
-  --theme-closed: #a33620;
-
-  --theme-tint-terracotta: #fbf0ea;
-  --theme-tint-sage: #eef3eb;
-  --theme-tint-honey: #fbf4e2;
-  --theme-tint-navigli: #edf2f5;
-
-  --theme-overlay-dark: rgba(43, 33, 24, 0.9);
-  --theme-on-overlay-dark: #faf5ec;
-  --theme-overlay-light: rgba(255, 255, 255, 0.94);
-  --theme-backdrop: rgba(28, 21, 15, 0.56);
-
-  --theme-shadow-card: 0 2px 10px rgba(43, 33, 24, 0.05);
-  --theme-shadow-elevated: 0 12px 32px rgba(43, 33, 24, 0.1);
-  --theme-shadow-floating: 0 16px 40px rgba(43, 33, 24, 0.16);
-}
-
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --theme-canvas: #141210;
-  --theme-sand: #221d19;
-  --theme-surface: #1d1a17;
-  --theme-brief: #26221e;
-  --theme-ink: #f3ece1;
-  --theme-ink-muted: #c2b6a6;
-  --theme-ink-subtle: #968a7a;
-  --theme-hairline: #322c26;
-  --theme-hairline-dashed: #473e36;
+  --theme-canvas: #0c0c0c;
+  --theme-canvas-gradient: radial-gradient(
+      900px circle at 12% -6%,
+      rgba(100, 99, 99, 0.28),
+      transparent 58%
+    ),
+    radial-gradient(
+      760px circle at 92% 10%,
+      rgba(223, 223, 223, 0.09),
+      transparent 52%
+    ),
+    radial-gradient(
+      820px circle at 50% 100%,
+      rgba(100, 99, 99, 0.16),
+      transparent 60%
+    ), linear-gradient(165deg, #0c0c0c 0%, #131313 52%, #0c0c0c 100%);
+  --theme-sand: rgba(100, 99, 99, 0.2);
+  --theme-surface: #151515;
+  --theme-glass-bg: linear-gradient(
+    145deg,
+    rgba(28, 28, 28, 0.72) 0%,
+    rgba(14, 14, 14, 0.84) 100%
+  );
+  --theme-glass-bg-hover: linear-gradient(
+    145deg,
+    rgba(38, 38, 38, 0.82) 0%,
+    rgba(20, 20, 20, 0.9) 100%
+  );
+  --theme-glass-border: rgba(223, 223, 223, 0.16);
+  --theme-glass-border-hover: rgba(223, 223, 223, 0.34);
+  --theme-glass-highlight: inset 0 1px 0 rgba(223, 223, 223, 0.14);
+  --theme-brief: #1a1a1a;
 
-  --theme-restaurant: #e3734b;
-  --theme-on-restaurant: #141210;
-  --theme-market: #8eb080;
-  --theme-on-market: #141210;
-  --theme-saffron: #eab952;
-  --theme-navigli: #7da6bd;
-  --theme-open: #7cc47f;
-  --theme-on-open: #141210;
-  --theme-closed: #f07c66;
+  --theme-ink: #dfdfdf;
+  --theme-ink-muted: #b0afaf;
+  --theme-ink-subtle: #8c8b8b;
+  --theme-metallic: #646363;
+  --theme-hairline: rgba(100, 99, 99, 0.42);
+  --theme-hairline-dashed: #646363;
 
-  --theme-tint-terracotta: #2d1e19;
-  --theme-tint-sage: #1c271d;
-  --theme-tint-honey: #2a2315;
-  --theme-tint-navigli: #1a242b;
+  --theme-restaurant: #dfdfdf;
+  --theme-on-restaurant: #0c0c0c;
+  --theme-accent-gradient: linear-gradient(
+    135deg,
+    #dfdfdf 0%,
+    #b7b6b6 55%,
+    #969595 100%
+  );
+  --theme-accent-glow: 0 10px 28px rgba(223, 223, 223, 0.18), 0 2px 10px
+    rgba(100, 99, 99, 0.35);
 
-  --theme-overlay-dark: rgba(14, 12, 10, 0.92);
-  --theme-on-overlay-dark: #f3ece1;
-  --theme-overlay-light: rgba(29, 26, 23, 0.94);
-  --theme-backdrop: rgba(0, 0, 0, 0.72);
+  --theme-market: #7bc98a;
+  --theme-on-market: #0c0c0c;
+  --theme-saffron: #e8be63;
+  --theme-navigli: #8bb4cf;
+  --theme-open: #7bc98a;
+  --theme-on-open: #0c0c0c;
+  --theme-closed: #ef7d6d;
 
-  --theme-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03);
-  --theme-shadow-elevated: 0 14px 36px rgba(0, 0, 0, 0.45);
-  --theme-shadow-floating: 0 20px 48px rgba(0, 0, 0, 0.6);
+  --theme-tint-terracotta: rgba(223, 223, 223, 0.1);
+  --theme-tint-sage: rgba(123, 201, 138, 0.14);
+  --theme-tint-honey: rgba(232, 190, 99, 0.14);
+  --theme-tint-navigli: rgba(139, 180, 207, 0.14);
+
+  --theme-orb-1: radial-gradient(
+    circle,
+    rgba(100, 99, 99, 0.45) 0%,
+    rgba(100, 99, 99, 0) 70%
+  );
+  --theme-orb-2: radial-gradient(
+    circle,
+    rgba(223, 223, 223, 0.16) 0%,
+    rgba(223, 223, 223, 0) 70%
+  );
+
+  --theme-overlay-dark: rgba(12, 12, 12, 0.88);
+  --theme-on-overlay-dark: #dfdfdf;
+  --theme-overlay-light: rgba(24, 24, 24, 0.88);
+  --theme-backdrop: rgba(6, 6, 6, 0.78);
+
+  --theme-shadow-btn: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --theme-shadow-card: inset 0 1px 0 rgba(223, 223, 223, 0.1), 0 8px 28px
+    rgba(0, 0, 0, 0.42);
+  --theme-shadow-elevated: inset 0 1px 0 rgba(223, 223, 223, 0.14), 0 18px 46px
+    rgba(0, 0, 0, 0.56);
+  --theme-shadow-floating: inset 0 1px 0 rgba(223, 223, 223, 0.16), 0 24px 60px
+    rgba(0, 0, 0, 0.68);
 }
 
 :root[data-theme="sakura"] {
   color-scheme: light;
-  --theme-canvas: #fbf5f6;
-  --theme-sand: #f2dce2;
+  --theme-canvas: #fdf2f6;
+  --theme-canvas-gradient: radial-gradient(
+      920px circle at 10% -4%,
+      rgba(247, 168, 198, 0.46),
+      transparent 56%
+    ),
+    radial-gradient(
+      780px circle at 92% 8%,
+      rgba(255, 211, 228, 0.68),
+      transparent 54%
+    ),
+    radial-gradient(
+      820px circle at 52% 100%,
+      rgba(230, 148, 182, 0.28),
+      transparent 62%
+    ), linear-gradient(155deg, #fff6f9 0%, #fde6ef 48%, #f9d8e7 100%);
+  --theme-sand: rgba(240, 152, 184, 0.28);
   --theme-surface: #ffffff;
-  --theme-brief: #f5e9ec;
-  --theme-ink: #2b1b22;
-  --theme-ink-muted: #614953;
-  --theme-ink-subtle: #836772;
-  --theme-hairline: #ebd8de;
-  --theme-hairline-dashed: #d8bac4;
+  --theme-glass-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 241, 247, 0.6) 100%
+  );
+  --theme-glass-bg-hover: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 244, 249, 0.78) 100%
+  );
+  --theme-glass-border: rgba(212, 118, 152, 0.28);
+  --theme-glass-border-hover: rgba(196, 62, 108, 0.5);
+  --theme-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --theme-brief: rgba(252, 232, 240, 0.72);
 
-  --theme-restaurant: #ba3d62;
+  --theme-ink: #2b1420;
+  --theme-ink-muted: #613d4f;
+  --theme-ink-subtle: #825b6e;
+  --theme-metallic: #c68fa5;
+  --theme-hairline: rgba(208, 128, 158, 0.28);
+  --theme-hairline-dashed: #d9a0b6;
+
+  --theme-restaurant: #c23566;
   --theme-on-restaurant: #ffffff;
-  --theme-market: #507054;
+  --theme-accent-gradient: linear-gradient(
+    135deg,
+    #df4f81 0%,
+    #c23566 55%,
+    #9f224f 100%
+  );
+  --theme-accent-glow: 0 12px 28px rgba(194, 53, 102, 0.34), 0 2px 10px
+    rgba(223, 79, 129, 0.24);
+
+  --theme-market: #3d7551;
   --theme-on-market: #ffffff;
-  --theme-saffron: #c98a24;
-  --theme-navigli: #4d677c;
-  --theme-open: #366842;
+  --theme-saffron: #c9861f;
+  --theme-navigli: #4a6c86;
+  --theme-open: #2e6b44;
   --theme-on-open: #ffffff;
-  --theme-closed: #af3049;
+  --theme-closed: #b52a4c;
 
-  --theme-tint-terracotta: #fceef2;
-  --theme-tint-sage: #edf4ee;
-  --theme-tint-honey: #fcf5e4;
-  --theme-tint-navigli: #eef3f7;
+  --theme-tint-terracotta: rgba(216, 75, 124, 0.12);
+  --theme-tint-sage: rgba(61, 117, 81, 0.13);
+  --theme-tint-honey: rgba(201, 134, 31, 0.13);
+  --theme-tint-navigli: rgba(74, 108, 134, 0.12);
 
-  --theme-overlay-dark: rgba(43, 27, 34, 0.9);
-  --theme-on-overlay-dark: #fbf5f6;
-  --theme-overlay-light: rgba(255, 255, 255, 0.94);
-  --theme-backdrop: rgba(43, 27, 34, 0.52);
+  --theme-orb-1: radial-gradient(
+    circle,
+    rgba(235, 118, 160, 0.36) 0%,
+    rgba(235, 118, 160, 0) 70%
+  );
+  --theme-orb-2: radial-gradient(
+    circle,
+    rgba(255, 186, 210, 0.52) 0%,
+    rgba(255, 186, 210, 0) 70%
+  );
 
-  --theme-shadow-card: 0 2px 10px rgba(43, 27, 34, 0.05);
-  --theme-shadow-elevated: 0 12px 32px rgba(43, 27, 34, 0.1);
-  --theme-shadow-floating: 0 16px 40px rgba(43, 27, 34, 0.15);
-}
+  --theme-overlay-dark: rgba(43, 20, 32, 0.88);
+  --theme-on-overlay-dark: #fff5f8;
+  --theme-overlay-light: rgba(255, 255, 255, 0.9);
+  --theme-backdrop: rgba(43, 20, 32, 0.48);
 
-:root[data-theme="chinese"] {
-  color-scheme: light;
-  --theme-canvas: #f8f2e6;
-  --theme-sand: #eae0cc;
-  --theme-surface: #fffdf9;
-  --theme-brief: #efe6d5;
-  --theme-ink: #1e1b18;
-  --theme-ink-muted: #544b41;
-  --theme-ink-subtle: #75695c;
-  --theme-hairline: #e2d6c1;
-  --theme-hairline-dashed: #cdbe9f;
-
-  --theme-restaurant: #b52b27;
-  --theme-on-restaurant: #fffdf9;
-  --theme-market: #2c6b5e;
-  --theme-on-market: #fffdf9;
-  --theme-saffron: #b88418;
-  --theme-navigli: #3c5c6e;
-  --theme-open: #276852;
-  --theme-on-open: #fffdf9;
-  --theme-closed: #a1221e;
-
-  --theme-tint-terracotta: #fbeceb;
-  --theme-tint-sage: #e8f3f0;
-  --theme-tint-honey: #faf2df;
-  --theme-tint-navigli: #ebf2f5;
-
-  --theme-overlay-dark: rgba(30, 27, 24, 0.9);
-  --theme-on-overlay-dark: #f8f2e6;
-  --theme-overlay-light: rgba(255, 253, 249, 0.95);
-  --theme-backdrop: rgba(24, 20, 16, 0.56);
-
-  --theme-shadow-card: 0 2px 10px rgba(30, 27, 24, 0.05);
-  --theme-shadow-elevated: 0 12px 32px rgba(30, 27, 24, 0.1);
-  --theme-shadow-floating: 0 16px 40px rgba(30, 27, 24, 0.16);
+  --theme-shadow-btn: 0 6px 18px rgba(176, 52, 98, 0.22);
+  --theme-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 10px 28px
+    rgba(168, 56, 98, 0.1);
+  --theme-shadow-elevated: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 18px 44px
+    rgba(168, 56, 98, 0.15);
+  --theme-shadow-floating: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 24px 56px
+    rgba(140, 42, 80, 0.2);
 }
 
 @theme inline {
@@ -164,6 +198,7 @@
   --color-ink: var(--theme-ink);
   --color-ink-muted: var(--theme-ink-muted);
   --color-ink-subtle: var(--theme-ink-subtle);
+  --color-metallic: var(--theme-metallic);
   --color-hairline: var(--theme-hairline);
   --color-hairline-dashed: var(--theme-hairline-dashed);
 
@@ -207,6 +242,8 @@
   html,
   body {
     background-color: var(--theme-canvas);
+    background-image: var(--theme-canvas-gradient);
+    background-attachment: fixed;
     color: var(--theme-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -225,8 +262,132 @@
 }
 
 /* ==========================================================================
-   Restrained Transitions & Entrance Motion
+   Frosted Glass Surfaces, Gradient Buttons & Hover Micro-Interactions
    ========================================================================== */
+.theme-canvas-bg {
+  background-color: var(--theme-canvas);
+  background-image: var(--theme-canvas-gradient);
+}
+
+.glass-surface {
+  background: var(--theme-glass-bg);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--theme-glass-border);
+  box-shadow: var(--theme-shadow-card);
+}
+
+.glass-elevated {
+  background: var(--theme-glass-bg);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--theme-glass-border);
+  box-shadow: var(--theme-shadow-elevated);
+}
+
+.glass-pill {
+  background: var(--theme-glass-bg);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  border: 1px solid var(--theme-glass-border);
+  box-shadow: var(--theme-glass-highlight);
+}
+
+.glass-card-hover {
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 200ms
+    ease, box-shadow 220ms ease, background 200ms ease;
+}
+
+.glass-card-hover:hover {
+  transform: translate3d(0, -2px, 0);
+  background: var(--theme-glass-bg-hover);
+  border-color: var(--theme-glass-border-hover);
+  box-shadow: var(--theme-shadow-elevated);
+}
+
+.btn-accent-glow {
+  position: relative;
+  overflow: hidden;
+  background-image: var(--theme-accent-gradient);
+  color: var(--theme-on-restaurant);
+  box-shadow: var(--theme-shadow-btn);
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms
+    ease, filter 180ms ease;
+}
+
+.btn-accent-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 80%
+  );
+  transform: translate3d(-120%, 0, 0);
+  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+.btn-accent-glow:hover:not(:disabled) {
+  transform: translate3d(0, -1.5px, 0);
+  box-shadow: var(--theme-accent-glow);
+  filter: brightness(1.04);
+}
+
+.btn-accent-glow:hover:not(:disabled)::after {
+  transform: translate3d(120%, 0, 0);
+}
+
+.btn-accent-glow:active:not(:disabled) {
+  transform: translate3d(0, 0, 0) scale(0.98);
+}
+
+.btn-glass-hover {
+  background: var(--theme-glass-bg);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  border: 1px solid var(--theme-glass-border);
+  box-shadow: var(--theme-glass-highlight);
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 200ms ease,
+    color 180ms ease;
+}
+
+.btn-glass-hover:hover:not(:disabled) {
+  transform: translate3d(0, -1px, 0);
+  background: var(--theme-glass-bg-hover);
+  border-color: var(--theme-glass-border-hover);
+  box-shadow: var(--theme-shadow-card);
+}
+
+.btn-glass-hover:active:not(:disabled) {
+  transform: translate3d(0, 0, 0) scale(0.98);
+}
+
+.ambient-orb-1 {
+  background: var(--theme-orb-1);
+  animation: orbDrift 18s ease-in-out infinite alternate;
+}
+
+.ambient-orb-2 {
+  background: var(--theme-orb-2);
+  animation: orbDrift 22s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes orbDrift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-18px, 14px, 0) scale(1.06);
+  }
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -314,6 +475,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ambient-orb-1,
+  .ambient-orb-2,
   .animate-fade-in,
   .animate-fade-out,
   .animate-fade-in-up,
@@ -321,6 +484,14 @@
   .animate-zoom-in,
   .animate-zoom-out {
     animation: none !important;
+  }
+  .glass-card-hover:hover,
+  .btn-accent-glow:hover,
+  .btn-glass-hover:hover {
+    transform: none !important;
+  }
+  .btn-accent-glow::after {
+    display: none;
   }
 }
 

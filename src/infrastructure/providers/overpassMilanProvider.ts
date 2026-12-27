@@ -198,10 +198,7 @@ function mapOverpassElement(
       address: address.slice(0, 180),
       coordinates: { lat: roundedLat, lng: roundedLng },
       priceTier: 1,
-      thumbnailUrl:
-        scale === "supermarket"
-          ? "/images/places/market-supermarket.jpg"
-          : "/images/places/market-pantry.jpg",
+      thumbnailUrl: null,
       ...copy,
       externalLinks: {},
       openingHours,
@@ -257,13 +254,7 @@ function mapOverpassElement(
     address: address.slice(0, 180),
     coordinates: { lat: roundedLat, lng: roundedLng },
     priceTier: tags.amenity === "fast_food" ? 1 : 2,
-    thumbnailUrl: cuisines.includes("ramen")
-      ? "/images/places/food-ramen.jpg"
-      : cuisines.includes("sichuan")
-        ? "/images/places/food-sichuan.jpg"
-        : cuisines.includes("japanese")
-          ? "/images/places/food-sushi.jpg"
-          : "/images/places/food-noodles.jpg",
+    thumbnailUrl: null,
     ...copy,
     externalLinks: {},
     openingHours,

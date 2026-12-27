@@ -1,9 +1,10 @@
 import { ControlSpaceClient } from "@/features/admin/ControlSpaceClient";
+import { getPlaceRepository } from "@/infrastructure/repositories";
 import {
-  ADMIN_COOKIE_NAME,
+  decodeVerifiedAdminSession,
   isControlSpaceConfigured,
+  readAdminCookieToken,
   verifyAdminPathSecret,
-  verifySignedAdminSessionToken,
 } from "@/infrastructure/security/adminAuth";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -41,8 +42,13 @@ export default async function HiddenControlSpacePage({
   }
 
   const cookieStore = await cookies();
-  const sessionToken = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
-  const initiallyAuthenticated = verifySignedAdminSessionToken(sessionToken);
+  const sessionToken = readAdminCookieToken(cookieStore);
+  const decoded = decodeVerifiedAdminSession(sessionToken);
+  let initiallyAuthenticated = false;
+  if (decoded) {
+    const repo = getPlaceRepository();
+    initiallyAuthenticated = !(await repo.isAdminSessionRevoked(decoded.jti));
+  }
 
   return (
     <ControlSpaceClient

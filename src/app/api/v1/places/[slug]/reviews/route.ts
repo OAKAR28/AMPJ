@@ -1,5 +1,8 @@
 import { PlaceReviewInputSchema } from "@/domain/entities/place.schema";
-import { scanPublicTextPayload } from "@/domain/services/securityScanner";
+import {
+  isHoneypotTriggered,
+  scanPublicTextPayload,
+} from "@/domain/services/securityScanner";
 import { getPlaceRepository } from "@/infrastructure/repositories";
 import {
   extractClientKey,
@@ -10,6 +13,8 @@ import { type NextRequest, NextResponse } from "next/server";
 interface RouteContext {
   params: Promise<{ slug: string }>;
 }
+
+const MAX_BODY_BYTES = 16 * 1024;
 
 export async function GET(_request: NextRequest, context: RouteContext) {
   const { slug } = await context.params;
@@ -49,16 +54,25 @@ export async function POST(request: NextRequest, context: RouteContext) {
     );
   }
 
-  const { slug } = await context.params;
-  const repo = getPlaceRepository();
-  const place = await repo.findBySlug(slug);
-  if (!place) {
-    return NextResponse.json({ error: "Place not found" }, { status: 404 });
+  let rawText: string;
+  try {
+    rawText = await request.text();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid request payload" },
+      { status: 400 },
+    );
+  }
+  if (Buffer.byteLength(rawText, "utf8") > MAX_BODY_BYTES) {
+    return NextResponse.json(
+      { error: "Review payload is too large" },
+      { status: 413 },
+    );
   }
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawText);
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
@@ -70,6 +84,13 @@ export async function POST(request: NextRequest, context: RouteContext) {
         error: "Validation failed",
         details: parsed.error.flatten().fieldErrors,
       },
+      { status: 400 },
+    );
+  }
+
+  if (isHoneypotTriggered(parsed.data.companyWebsite)) {
+    return NextResponse.json(
+      { error: "Note blocked by automated security filter." },
       { status: 400 },
     );
   }
@@ -88,6 +109,13 @@ export async function POST(request: NextRequest, context: RouteContext) {
       { error: "Note blocked by automated security filter." },
       { status: 400 },
     );
+  }
+
+  const { slug } = await context.params;
+  const repo = getPlaceRepository();
+  const place = await repo.findBySlug(slug);
+  if (!place) {
+    return NextResponse.json({ error: "Place not found" }, { status: 404 });
   }
 
   const review = await repo.createReview(place.id, parsed.data);

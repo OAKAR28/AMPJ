@@ -207,10 +207,7 @@ export function buildPlaceFromApprovedSubmission(
       address: input.address,
       coordinates: coords,
       priceTier: 1,
-      thumbnailUrl:
-        scale === "supermarket"
-          ? "/images/places/market-supermarket.jpg"
-          : "/images/places/market-pantry.jpg",
+      thumbnailUrl: null,
       shortPreview: safeShortPreview,
       fieldBrief: {
         summary: safeSummary,
@@ -223,7 +220,6 @@ export function buildPlaceFromApprovedSubmission(
       externalLinks,
       openingHours: defaultOpeningHours("market"),
       hoursSource: "estimated",
-      photoSource: "representative",
       businessStatus: "OPERATIONAL",
       lastVerified: today,
       version: 1,
@@ -273,13 +269,7 @@ export function buildPlaceFromApprovedSubmission(
     address: input.address,
     coordinates: coords,
     priceTier: 2,
-    thumbnailUrl: cuisines.includes("ramen")
-      ? "/images/places/food-ramen.jpg"
-      : cuisines.includes("sichuan")
-        ? "/images/places/food-sichuan.jpg"
-        : cuisines.includes("japanese")
-          ? "/images/places/food-sushi.jpg"
-          : "/images/places/food-noodles.jpg",
+    thumbnailUrl: null,
     shortPreview: safeShortPreview,
     fieldBrief: {
       summary: safeSummary,
@@ -292,7 +282,6 @@ export function buildPlaceFromApprovedSubmission(
     externalLinks,
     openingHours: defaultOpeningHours("restaurant"),
     hoursSource: "estimated",
-    photoSource: "representative",
     businessStatus: "OPERATIONAL",
     lastVerified: today,
     version: 1,

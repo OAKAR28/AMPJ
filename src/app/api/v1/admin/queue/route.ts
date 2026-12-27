@@ -2,7 +2,7 @@ import { ChangeRequestStatusSchema } from "@/domain/entities/place.schema";
 import { getPlaceRepository } from "@/infrastructure/repositories";
 import {
   NOINDEX_SECURITY_HEADERS,
-  authenticateAdminRequest,
+  authenticateAdminRequestAsync,
   stealthNotFoundResponse,
 } from "@/infrastructure/security/adminAuth";
 import {
@@ -12,7 +12,8 @@ import {
 import { type NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const auth = authenticateAdminRequest(request);
+  const repo = getPlaceRepository();
+  const auth = await authenticateAdminRequestAsync(request, repo);
   if (!auth.authenticated) {
     return stealthNotFoundResponse();
   }
@@ -38,7 +39,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     ? ChangeRequestStatusSchema.safeParse(rawStatus)
     : null;
 
-  const repo = getPlaceRepository();
   // Fetch per status so quarantined/spam rows can never evict pending items out of limit window
   const [
     pendingList,

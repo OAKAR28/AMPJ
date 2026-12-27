@@ -66,8 +66,8 @@ export function PlaceDetailPageClient({
   );
 
   return (
-    <div className="min-h-dvh bg-canvas text-ink">
-      <header className="sticky top-0 z-20 border-b border-hairline bg-canvas">
+    <div className="min-h-dvh text-ink">
+      <header className="glass-surface sticky top-0 z-20 border-x-0 border-t-0">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             href={`/explore?place=${encodeURIComponent(place.slug)}`}

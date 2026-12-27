@@ -22,19 +22,24 @@ const CRITICAL_PAYLOAD_PATTERNS: ReadonlyArray<{
   {
     code: "XSS_EVENT_HANDLER",
     regex:
-      /\bon(?:error|load|click|focus|mouseover|mouseenter|input|submit)\s*=/i,
-    message: "Inline DOM event handler detected",
+      /\b(?:on(?:error|load|click|focus|mouseover|mouseenter|input|submit|animationstart|toggle)|srcdoc|formaction|xlink:href)\s*=/i,
+    message: "Inline DOM event handler or dangerous HTML attribute detected",
   },
   {
     code: "XSS_PROTOCOL",
-    regex: /\b(?:javascript|vbscript|file)\s*:|data\s*:\s*text\/html/i,
+    regex: /\b(?:javascript|vbscript|file|data)\s*:/i,
     message: "Dangerous URI scheme detected",
+  },
+  {
+    code: "ENCODED_XSS_PROBE",
+    regex: /%3c\s*(?:script|iframe|svg|object|embed|img)\b/i,
+    message: "Percent-encoded HTML/script injection detected",
   },
   {
     code: "JS_EXECUTION_PROBE",
     regex:
-      /\b(?:document\.cookie|window\.location|localStorage|eval\s*\(|new\s+Function\s*\()/i,
-    message: "Client-side JavaScript execution probe detected",
+      /\b(?:document\.cookie|window\.location|localStorage|sessionStorage|XMLHttpRequest|WebSocket|eval\s*\(|new\s+Function\s*\(|import\s*\(|fetch\s*\()|__proto__|prototype\s*\[|constructor\s*\[/i,
+    message: "Client-side JavaScript or prototype-pollution probe detected",
   },
   {
     code: "SQL_INJECTION_PROBE",
@@ -108,10 +113,29 @@ function isPrivateOrLocalHostname(hostname: string): boolean {
     host === "0.0.0.0" ||
     host === "::" ||
     host === "::1" ||
+    host === "metadata.google.internal" ||
+    host === "metadata.goog" ||
     host.endsWith(".local") ||
-    host.endsWith(".internal")
+    host.endsWith(".internal") ||
+    host.endsWith(".localhost")
   ) {
     return true;
+  }
+
+  // Block integer, hex, or octal IPv4 obfuscation (e.g. 2130706433, 0x7f000001, 0177.0.0.1, 127.1)
+  if (/^(?:0x[0-9a-f]+|\d+)$/i.test(host)) {
+    return true;
+  }
+  if (
+    /^(?:0x[0-9a-f]+|0\d+|\d+)(?:\.(?:0x[0-9a-f]+|0\d+|\d+)){1,3}$/i.test(host)
+  ) {
+    const parts = host.split(".");
+    if (
+      parts.length !== 4 ||
+      parts.some((p) => /^0x/i.test(p) || (p.length > 1 && p.startsWith("0")))
+    ) {
+      return true;
+    }
   }
 
   const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);

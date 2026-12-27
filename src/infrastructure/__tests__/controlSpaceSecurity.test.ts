@@ -8,6 +8,8 @@ import { GET as getAdminQueue } from "@/app/api/v1/admin/queue/route";
 import { POST as postSyncGoogle } from "@/app/api/v1/admin/sync-google/route";
 import { POST as postPlaceEdit } from "@/app/api/v1/places/[slug]/edits/route";
 import { GET as getPlacePhoto } from "@/app/api/v1/places/[slug]/photo/route";
+import { POST as postReview } from "@/app/api/v1/places/[slug]/reviews/route";
+import { POST as postReport } from "@/app/api/v1/reports/route";
 import { POST as postSubmission } from "@/app/api/v1/submissions/route";
 import { defaultPlaceRepository } from "@/infrastructure/repositories/seedPlaceRepository";
 import {
@@ -102,13 +104,47 @@ describe("Hidden Control Space stealth auth, AI agent API & security gates", () 
     expect(wrongSlugAuth.status).toBe(404);
   });
 
-  it("enforces brute-force lockout after 5 failed attempts, issues signed cookie, and revokes on logout", async () => {
+  it("enforces fail-closed CSRF Origin check, brute-force lockout, signed cookie, and persistent logout revocation", async () => {
+    // Missing Origin/Referer MUST fail closed with stealth 404
+    const missingOriginRes = await postAdminAuth(
+      new NextRequest("http://localhost:3000/api/v1/admin/auth", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-forwarded-for": "203.0.113.5",
+        },
+        body: JSON.stringify({
+          accessKey: "secret-control-slug-2026-milano",
+          password: "super-strong-milan-pass",
+        }),
+      }),
+    );
+    expect(missingOriginRes.status).toBe(404);
+
+    // Cross-origin CSRF attempt MUST fail closed with stealth 404
+    const evilOriginRes = await postAdminAuth(
+      new NextRequest("http://localhost:3000/api/v1/admin/auth", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          origin: "https://evil.example",
+          "x-forwarded-for": "203.0.113.6",
+        },
+        body: JSON.stringify({
+          accessKey: "secret-control-slug-2026-milano",
+          password: "super-strong-milan-pass",
+        }),
+      }),
+    );
+    expect(evilOriginRes.status).toBe(404);
+
     for (let i = 0; i < 5; i += 1) {
       const failRes = await postAdminAuth(
         new NextRequest("http://localhost:3000/api/v1/admin/auth", {
           method: "POST",
           headers: {
             "content-type": "application/json",
+            origin: "http://localhost:3000",
             "x-forwarded-for": "203.0.113.10",
           },
           body: JSON.stringify({
@@ -125,6 +161,7 @@ describe("Hidden Control Space stealth auth, AI agent API & security gates", () 
         method: "POST",
         headers: {
           "content-type": "application/json",
+          origin: "http://localhost:3000",
           "x-forwarded-for": "203.0.113.10",
         },
         body: JSON.stringify({
@@ -140,6 +177,7 @@ describe("Hidden Control Space stealth auth, AI agent API & security gates", () 
         method: "POST",
         headers: {
           "content-type": "application/json",
+          origin: "http://localhost:3000",
           "x-forwarded-for": "203.0.113.25",
         },
         body: JSON.stringify({
@@ -152,11 +190,14 @@ describe("Hidden Control Space stealth auth, AI agent API & security gates", () 
     const cookieVal = okRes.cookies.get(ADMIN_COOKIE_NAME)?.value;
     expect(cookieVal).toBeTruthy();
 
-    // Logout revokes the token server-side immediately
+    // Logout revokes the token server-side immediately (both memory + persistent repo)
     const logoutRes = await deleteAdminAuth(
       new NextRequest("http://localhost:3000/api/v1/admin/auth", {
         method: "DELETE",
-        headers: { cookie: `${ADMIN_COOKIE_NAME}=${cookieVal}` },
+        headers: {
+          origin: "http://localhost:3000",
+          cookie: `${ADMIN_COOKIE_NAME}=${cookieVal}`,
+        },
       }),
     );
     expect(logoutRes.status).toBe(200);
@@ -260,6 +301,7 @@ describe("Hidden Control Space stealth auth, AI agent API & security gates", () 
         method: "POST",
         headers: {
           "content-type": "application/json",
+          origin: "http://localhost:3000",
           cookie: `${ADMIN_COOKIE_NAME}=${sessionToken}`,
         },
         body: JSON.stringify({ reviewNote: "Confirmed accurate" }),
@@ -283,6 +325,7 @@ describe("Hidden Control Space stealth auth, AI agent API & security gates", () 
           method: "POST",
           headers: {
             "content-type": "application/json",
+            origin: "http://localhost:3000",
             cookie: `${ADMIN_COOKIE_NAME}=${sessionToken}`,
           },
         },
@@ -299,13 +342,13 @@ describe("Hidden Control Space stealth auth, AI agent API & security gates", () 
     );
   });
 
-  it("falls back cleanly on /api/v1/places/:slug/photo when Google key is unset", async () => {
+  it("returns 404 (no copyrighted local stock redirect) on photo proxy without Google key and rejects oversized review/report bodies", async () => {
     const res = await getPlacePhoto(
       new NextRequest("http://localhost:3000/api/v1/places/kathay/photo?i=0"),
       { params: Promise.resolve({ slug: "kathay" }) },
     );
-    expect(res.status).toBe(302);
-    expect(res.headers.get("location")).toContain("/images/places/");
+    expect(res.status).toBe(404);
+    expect(res.headers.get("cache-control")).toContain("private");
 
     const missingRes = await getPlacePhoto(
       new NextRequest(
@@ -314,5 +357,29 @@ describe("Hidden Control Space stealth auth, AI agent API & security gates", () 
       { params: Promise.resolve({ slug: "does-not-exist" }) },
     );
     expect(missingRes.status).toBe(404);
+
+    const hugePayload = JSON.stringify({
+      authorName: "Tester",
+      rating: 5,
+      comment: "A".repeat(20_000),
+    });
+    const bigReview = await postReview(
+      new NextRequest("http://localhost:3000/api/v1/places/kathay/reviews", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: hugePayload,
+      }),
+      { params: Promise.resolve({ slug: "kathay" }) },
+    );
+    expect(bigReview.status).toBe(413);
+
+    const bigReport = await postReport(
+      new NextRequest("http://localhost:3000/api/v1/reports", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: hugePayload,
+      }),
+    );
+    expect(bigReport.status).toBe(413);
   });
 });

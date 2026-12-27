@@ -80,4 +80,7 @@ export interface IFeedbackRepository {
     summary: string;
   }): Promise<AdminAuditEntry>;
   listAuditLogs(limit?: number): Promise<AdminAuditEntry[]>;
+  revokeAdminSession(jti: string, expiresAtMs: number): Promise<void>;
+  isAdminSessionRevoked(jti: string): Promise<boolean>;
+  countRecentFailedAdminLogins(windowMs: number): Promise<number>;
 }

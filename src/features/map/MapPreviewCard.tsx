@@ -50,7 +50,7 @@ export function MapPreviewCard({
 
   return (
     <div
-      className={`pointer-events-auto w-[min(360px,calc(100vw-1.5rem))] overflow-hidden rounded-[16px] border border-hairline bg-surface shadow-[var(--theme-shadow-floating)] ${
+      className={`glass-elevated pointer-events-auto w-[min(360px,calc(100vw-1.5rem))] overflow-hidden rounded-[16px] ${
         isExiting ? "animate-zoom-out" : "animate-zoom-in"
       }`}
     >
@@ -162,7 +162,7 @@ export function MapPreviewCard({
           <button
             type="button"
             onClick={() => onOpenMaps(place)}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] bg-restaurant px-3.5 text-[13px] font-semibold text-on-restaurant transition-opacity hover:opacity-90 whitespace-nowrap"
+            className="btn-accent-glow inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] px-3.5 text-[13px] font-semibold whitespace-nowrap"
           >
             <Navigation className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
             Directions

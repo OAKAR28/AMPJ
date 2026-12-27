@@ -13,7 +13,7 @@ interface RouteContext {
   params: Promise<{ slug: string }>;
 }
 
-const PERSISTENT_CACHE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+const PERSISTENT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 export async function GET(request: NextRequest, context: RouteContext) {
   const rate = liveMediaEndpointLimiter.check(

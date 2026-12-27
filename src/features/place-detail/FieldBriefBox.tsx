@@ -12,7 +12,7 @@ export function FieldBriefBox({ place }: FieldBriefBoxProps) {
   return (
     <section
       aria-label="Field brief"
-      className="rounded-[16px] border border-hairline bg-surface p-5 shadow-[var(--theme-shadow-card)]"
+      className="glass-surface rounded-[16px] p-5"
     >
       <div className="mb-3 flex items-center justify-between gap-2 border-b border-hairline pb-3">
         <div className="flex items-center gap-2">

@@ -62,11 +62,11 @@ export function PlaceDetailDrawer({
   return (
     <aside
       aria-label={`${renderedPlace.name} details`}
-      className={`fixed inset-0 z-30 flex flex-col bg-canvas lg:absolute lg:inset-0 lg:z-20 lg:border-r lg:border-hairline ${
+      className={`theme-canvas-bg fixed inset-0 z-30 flex flex-col lg:absolute lg:inset-0 lg:z-20 lg:border-r lg:border-hairline ${
         isExiting ? "animate-fade-out" : "animate-fade-in"
       }`}
     >
-      <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-hairline bg-canvas px-4">
+      <div className="glass-surface sticky top-0 z-10 flex h-14 items-center justify-between border-x-0 border-t-0 px-4">
         <button
           type="button"
           onClick={onClose}

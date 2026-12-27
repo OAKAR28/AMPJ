@@ -5,10 +5,12 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import type { ChangeRequestActor } from "@/domain/entities/place.schema";
+import type { IFeedbackRepository } from "@/domain/ports/placeRepository";
 import { type NextRequest, NextResponse } from "next/server";
 
 export const ADMIN_COOKIE_NAME = "milano_control_session";
-const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+export const ADMIN_HOST_COOKIE_NAME = "__Host-milano_control_session";
+export const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const MAX_REVOKED_TOKENS = 500;
 
 interface AdminSessionPayload {
@@ -23,6 +25,7 @@ export interface AdminAuthResult {
   actor: ChangeRequestActor;
   method: "cookie" | "bearer" | "none";
   sessionJti?: string;
+  sessionExp?: number;
 }
 
 export const NOINDEX_SECURITY_HEADERS: Record<string, string> = {
@@ -54,6 +57,21 @@ export function revokeAdminSessionJti(jti: string | undefined): void {
     }
   }
   revokedJtis.set(jti, now + SESSION_TTL_MS);
+}
+
+export function getAdminCookieName(isSecureRequest: boolean): string {
+  return isSecureRequest || process.env.NODE_ENV === "production"
+    ? ADMIN_HOST_COOKIE_NAME
+    : ADMIN_COOKIE_NAME;
+}
+
+export function readAdminCookieToken(cookies: {
+  get: (name: string) => { value: string } | undefined;
+}): string | undefined {
+  return (
+    cookies.get(ADMIN_HOST_COOKIE_NAME)?.value ??
+    cookies.get(ADMIN_COOKIE_NAME)?.value
+  );
 }
 
 /**
@@ -194,8 +212,8 @@ export function verifyAdminBearerToken(authHeader: string | null): boolean {
 }
 
 /**
- * Verifies same-origin for cookie-authenticated mutating requests so cross-site
- * or sibling-subdomain CSRF attacks cannot invoke admin endpoints.
+ * Verifies same-origin for cookie-authenticated mutating requests and fails
+ * closed if neither Origin nor Referer matches the request origin.
  */
 export function verifySameOriginForCookieMutation(
   request: NextRequest,
@@ -208,17 +226,33 @@ export function verifySameOriginForCookieMutation(
   ) {
     return false;
   }
-  const origin = request.headers.get("origin");
-  if (!origin) {
-    return true;
-  }
+
+  let expectedOrigin: string;
   try {
-    const reqUrl = new URL(request.url);
-    const originUrl = new URL(origin);
-    return originUrl.origin === reqUrl.origin;
+    expectedOrigin = new URL(request.url).origin;
   } catch {
     return false;
   }
+
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      return new URL(origin).origin === expectedOrigin;
+    } catch {
+      return false;
+    }
+  }
+
+  const referer = request.headers.get("referer");
+  if (referer) {
+    try {
+      return new URL(referer).origin === expectedOrigin;
+    } catch {
+      return false;
+    }
+  }
+
+  return secFetchSite === "same-origin";
 }
 
 /**
@@ -234,7 +268,7 @@ export function authenticateAdminRequest(
     return { authenticated: true, actor: "ai-agent", method: "bearer" };
   }
 
-  const cookieToken = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  const cookieToken = readAdminCookieToken(request.cookies);
   const session = decodeVerifiedAdminSession(cookieToken);
   if (session) {
     return {
@@ -242,10 +276,31 @@ export function authenticateAdminRequest(
       actor: "admin",
       method: "cookie",
       sessionJti: session.jti,
+      sessionExp: session.exp,
     };
   }
 
   return { authenticated: false, actor: "system", method: "none" };
+}
+
+/**
+ * Full async authentication check that also validates persistent cross-instance
+ * session revocation in Postgres / local storage.
+ */
+export async function authenticateAdminRequestAsync(
+  request: NextRequest,
+  repo: Pick<IFeedbackRepository, "isAdminSessionRevoked">,
+): Promise<AdminAuthResult> {
+  const base = authenticateAdminRequest(request);
+  if (!base.authenticated || base.method !== "cookie" || !base.sessionJti) {
+    return base;
+  }
+  const revoked = await repo.isAdminSessionRevoked(base.sessionJti);
+  if (revoked) {
+    revokeAdminSessionJti(base.sessionJti);
+    return { authenticated: false, actor: "system", method: "none" };
+  }
+  return base;
 }
 
 /**

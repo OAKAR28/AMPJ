@@ -927,10 +927,10 @@ export function MilanMapCanvas({
               key={item.key}
               type="button"
               onClick={() => handleZoneJump(item)}
-              className={`pointer-events-auto inline-flex h-8 shrink-0 items-center rounded-[9px] border px-3 text-[12px] font-semibold shadow-[var(--theme-shadow-card)] transition-colors whitespace-nowrap ${
+              className={`pointer-events-auto inline-flex h-8 shrink-0 items-center rounded-[9px] px-3 text-[12px] font-semibold transition-all duration-150 whitespace-nowrap ${
                 isCurrent
-                  ? "border-ink bg-ink text-canvas"
-                  : "border-hairline bg-surface text-ink-muted hover:border-ink/40 hover:text-ink"
+                  ? "border border-ink bg-ink text-canvas shadow-[var(--theme-shadow-btn)]"
+                  : "btn-glass-hover text-ink-muted hover:text-ink"
               }`}
             >
               {item.label}
@@ -948,7 +948,7 @@ export function MilanMapCanvas({
                 type="button"
                 onClick={handleToggleMapStyle}
                 title="Switch map basemap style"
-                className="inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-hairline bg-surface px-3 text-[12px] font-semibold text-ink shadow-[var(--theme-shadow-card)] hover:border-ink/40 whitespace-nowrap"
+                className="btn-glass-hover inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3 text-[12px] font-semibold text-ink whitespace-nowrap"
               >
                 <Layers
                   className="h-3.5 w-3.5 shrink-0 text-ink-muted"
@@ -961,7 +961,7 @@ export function MilanMapCanvas({
                 type="button"
                 onClick={handleFitAll}
                 title="Fit all visible places"
-                className="inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-hairline bg-surface px-3 text-[12px] font-semibold text-ink shadow-[var(--theme-shadow-card)] hover:border-ink/40 whitespace-nowrap"
+                className="btn-glass-hover inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3 text-[12px] font-semibold text-ink whitespace-nowrap"
               >
                 <Maximize2
                   className="h-3.5 w-3.5 shrink-0 text-ink-muted"
@@ -976,7 +976,7 @@ export function MilanMapCanvas({
             type="button"
             onClick={handleLocateMe}
             disabled={locating}
-            className="inline-flex h-8 items-center gap-1.5 rounded-[9px] border border-hairline bg-surface px-3 text-[12px] font-semibold text-ink shadow-[var(--theme-shadow-card)] hover:border-ink/40 disabled:opacity-60 whitespace-nowrap"
+            className="btn-glass-hover inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3 text-[12px] font-semibold text-ink disabled:opacity-60 whitespace-nowrap"
           >
             <LocateFixed
               className="h-3.5 w-3.5 shrink-0 text-restaurant"
@@ -987,7 +987,7 @@ export function MilanMapCanvas({
         </div>
 
         {!useSchematicFallback ? (
-          <div className="pointer-events-auto flex flex-col divide-y divide-hairline overflow-hidden rounded-[10px] border border-hairline bg-surface shadow-[var(--theme-shadow-elevated)]">
+          <div className="glass-pill pointer-events-auto flex flex-col divide-y divide-hairline overflow-hidden rounded-[10px]">
             <button
               type="button"
               onClick={() => handleZoom(1)}
@@ -1031,7 +1031,7 @@ export function MilanMapCanvas({
       ) : null}
 
       {/* Bottom-right Map Legend */}
-      <div className="pointer-events-none absolute bottom-16 right-3 z-10 hidden items-center gap-3.5 rounded-[10px] border border-hairline bg-surface px-3.5 py-1.5 text-[12px] font-semibold text-ink shadow-[var(--theme-shadow-card)] whitespace-nowrap sm:flex lg:bottom-8">
+      <div className="glass-pill pointer-events-none absolute bottom-16 right-3 z-10 hidden items-center gap-3.5 rounded-[10px] px-3.5 py-1.5 text-[12px] font-semibold text-ink whitespace-nowrap sm:flex lg:bottom-8">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-restaurant" />
           Restaurant

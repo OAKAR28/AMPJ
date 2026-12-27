@@ -328,11 +328,11 @@ export function ExplorerShell({
     reportModalPlace !== null || editModalPlace !== null || suggestModalOpen;
 
   return (
-    <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-canvas lg:flex-row">
+    <div className="theme-canvas-bg relative flex h-dvh w-full flex-col overflow-hidden lg:flex-row">
       {/* Left Rail */}
       <section
         aria-label="Milan directory explorer"
-        className={`relative flex h-full w-full flex-col border-hairline bg-canvas lg:w-[468px] lg:shrink-0 lg:border-r ${
+        className={`relative flex h-full w-full flex-col border-hairline lg:w-[468px] lg:shrink-0 lg:border-r ${
           mobileView === "map" ? "hidden lg:flex" : "flex"
         }`}
       >
@@ -384,7 +384,7 @@ export function ExplorerShell({
               listScrollRef.current?.scrollTo({ top: 0, behavior: "smooth" })
             }
             aria-label="Scroll back to top"
-            className="absolute bottom-20 right-4 z-10 inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-hairline bg-surface px-3 text-[12.5px] font-semibold text-ink shadow-[var(--theme-shadow-elevated)] hover:border-ink/40 lg:bottom-4 whitespace-nowrap"
+            className="btn-glass-hover absolute bottom-20 right-4 z-10 inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-[12.5px] font-semibold text-ink lg:bottom-4 whitespace-nowrap"
           >
             <ArrowUp className="h-3.5 w-3.5" strokeWidth={1.75} />
             Top
@@ -446,7 +446,7 @@ export function ExplorerShell({
             onClick={() =>
               setMobileView((current) => (current === "list" ? "map" : "list"))
             }
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[13px] font-semibold text-canvas shadow-[var(--theme-shadow-floating)] tabular-nums whitespace-nowrap"
+            className="btn-accent-glow inline-flex h-11 items-center gap-2 rounded-full px-5 text-[13px] font-semibold tabular-nums whitespace-nowrap"
           >
             {mobileView === "list" ? (
               <>
