@@ -1,0 +1,100 @@
+import { getPlaceRepository } from "@/infrastructure/repositories";
+import {
+  NOINDEX_SECURITY_HEADERS,
+  authenticateAdminRequest,
+  stealthNotFoundResponse,
+  verifySameOriginForCookieMutation,
+} from "@/infrastructure/security/adminAuth";
+import {
+  adminApiLimiter,
+  extractClientKey,
+} from "@/infrastructure/security/rateLimit";
+import { type NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+
+interface RouteContext {
+  params: Promise<{ id: string }>;
+}
+
+const RejectBodySchema = z
+  .object({
+    reviewNote: z.string().trim().max(300).optional(),
+  })
+  .optional();
+
+export async function POST(
+  request: NextRequest,
+  context: RouteContext,
+): Promise<NextResponse> {
+  const auth = authenticateAdminRequest(request);
+  if (!auth.authenticated) {
+    return stealthNotFoundResponse();
+  }
+  if (auth.method === "cookie" && !verifySameOriginForCookieMutation(request)) {
+    return stealthNotFoundResponse();
+  }
+
+  const rate = adminApiLimiter.check(
+    `admin-rej:${extractClientKey(request.headers)}`,
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Admin API rate limit reached" },
+      { status: 429, headers: NOINDEX_SECURITY_HEADERS },
+    );
+  }
+
+  let body: unknown = undefined;
+  try {
+    const text = await request.text();
+    if (text.trim().length > 0) {
+      body = JSON.parse(text);
+    }
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid JSON body" },
+      { status: 400, headers: NOINDEX_SECURITY_HEADERS },
+    );
+  }
+
+  const parsed = RejectBodySchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid review note" },
+      { status: 400, headers: NOINDEX_SECURITY_HEADERS },
+    );
+  }
+
+  const { id } = await context.params;
+  const repo = getPlaceRepository();
+  const existing = await repo.getChangeRequestById(id);
+  if (!existing) {
+    return NextResponse.json(
+      { error: "Change request not found" },
+      { status: 404, headers: NOINDEX_SECURITY_HEADERS },
+    );
+  }
+  if (existing.status !== "pending" && existing.status !== "quarantined") {
+    return NextResponse.json(
+      { error: `Request is already ${existing.status}.` },
+      { status: 409, headers: NOINDEX_SECURITY_HEADERS },
+    );
+  }
+
+  const rejected = await repo.rejectChangeRequest(
+    id,
+    auth.actor,
+    parsed.data?.reviewNote,
+  );
+  if (!rejected) {
+    return NextResponse.json(
+      { error: "Request already finalized" },
+      { status: 409, headers: NOINDEX_SECURITY_HEADERS },
+    );
+  }
+
+  return NextResponse.json(
+    { request: rejected },
+    { status: 200, headers: NOINDEX_SECURITY_HEADERS },
+  );
+}

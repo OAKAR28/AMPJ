@@ -1,0 +1,191 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@theme inline {
+  /* Vertical Suite (Slotwise) warm tactile palette adapted for Milano Asia */
+  --color-canvas: #faf3e8;
+  --color-sand: #f1e2cc;
+  --color-surface: #ffffff;
+  --color-brief: #f5ecdd;
+  --color-ink: #33261a;
+  --color-ink-muted: #6b5a48;
+  --color-ink-subtle: #a08b72;
+  --color-hairline: #e8dac4;
+  --color-hairline-dashed: #d9c9af;
+
+  --color-restaurant: #c4552d;
+  --color-market: #7c8b6f;
+  --color-saffron: #e8b84b;
+  --color-navigli: #4e6b7c;
+  --color-open: #4a6a46;
+  --color-closed: #a63c22;
+
+  --color-tint-terracotta: #fbf0ea;
+  --color-tint-sage: #f1f4ee;
+  --color-tint-jade: #f1f4ee;
+  --color-tint-honey: #fdf7e7;
+  --color-tint-saffron: #fdf7e7;
+  --color-tint-navigli: #eef3f6;
+
+  --font-sans: var(--font-outfit), var(--font-dm-sans), "Outfit", "DM Sans",
+    "PingFang SC", "Hiragino Sans", var(--font-noto-sans-kr), ui-sans-serif,
+    system-ui, sans-serif;
+  --font-display: var(--font-outfit), "Outfit", "DM Sans", ui-sans-serif,
+    system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace,
+    SFMono-Regular, monospace;
+  --font-serif: var(--font-outfit), "Outfit", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-place-cn: var(--font-outfit), var(--font-noto-serif-sc), "Songti SC",
+    "Noto Serif CJK SC", sans-serif;
+  --font-place-jp: var(--font-outfit), var(--font-shippori-mincho),
+    "Hiragino Mincho ProN", "Yu Mincho", sans-serif;
+  --font-place-kr: var(--font-outfit), var(--font-noto-sans-kr),
+    "Apple SD Gothic Neo", sans-serif;
+  --font-place-warm: var(--font-outfit), var(--font-dm-sans), sans-serif;
+  --font-place-market: var(--font-outfit), var(--font-dm-sans), sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-restaurant);
+    outline-offset: 2px;
+  }
+}
+
+/* ==========================================================================
+   Restrained Transitions & Entrance Motion (Vertical Suite Craft)
+   ========================================================================== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeOutDown {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes zoomOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97) translate3d(0, 6px, 0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.animate-fade-out {
+  animation: fadeOut 150ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.animate-fade-out-down {
+  animation: fadeOutDown 160ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.animate-zoom-in {
+  animation: zoomIn 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.animate-zoom-out {
+  animation: zoomOut 150ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-fade-out,
+  .animate-fade-in-up,
+  .animate-fade-out-down,
+  .animate-zoom-in,
+  .animate-zoom-out {
+    animation: none !important;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.maplibregl-ctrl-attrib {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  color: #6b5a48 !important;
+  font-family: var(--font-sans) !important;
+  font-size: 10px !important;
+  border-top: 1px solid #e8dac4;
+  border-left: 1px solid #e8dac4;
+  border-radius: 10px 0 0 0 !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: #33261a !important;
+}
