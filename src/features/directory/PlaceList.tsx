@@ -114,7 +114,7 @@ export function PlaceList({
   }
 
   return (
-    <div className="px-4 py-3.5 pb-28 lg:pb-8">
+    <div className="px-4 py-3.5 pb-6 lg:pb-8">
       <ul className="space-y-2.5">
         {places.map((place) => {
           const isSelected = selectedPlaceId === place.id;

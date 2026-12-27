@@ -1026,9 +1026,9 @@ export function MilanMapCanvas({
         ) : null}
       </div>
 
-      {/* Bottom-left Floating Preview Card (Clear of Mobile List View Pill) */}
+      {/* Bottom-left Floating Preview Card */}
       {renderedPreviewCard ? (
-        <div className="pointer-events-none absolute bottom-[72px] left-3 right-3 z-10 flex justify-center sm:right-auto sm:justify-start lg:bottom-4 lg:left-4">
+        <div className="pointer-events-none absolute bottom-3 left-3 right-3 z-10 flex justify-center sm:right-auto sm:justify-start lg:bottom-4 lg:left-4">
           <MapPreviewCard
             place={renderedPreviewCard}
             nowUtc={nowUtc}

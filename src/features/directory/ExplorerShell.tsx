@@ -336,7 +336,7 @@ export function ExplorerShell({
       {/* Left Rail */}
       <section
         aria-label="Milan directory explorer"
-        className={`relative flex h-full w-full flex-col border-hairline lg:w-[468px] lg:shrink-0 lg:border-r ${
+        className={`relative min-h-0 w-full flex-1 flex-col border-hairline lg:h-full lg:w-[468px] lg:flex-none lg:shrink-0 lg:border-r ${
           mobileView === "map" ? "hidden lg:flex" : "flex"
         }`}
       >
@@ -388,7 +388,7 @@ export function ExplorerShell({
               listScrollRef.current?.scrollTo({ top: 0, behavior: "smooth" })
             }
             aria-label="Scroll back to top"
-            className="btn-glass-hover absolute bottom-20 right-4 z-20 inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-[12.5px] font-semibold text-ink lg:bottom-4 whitespace-nowrap"
+            className="btn-glass-hover absolute bottom-4 right-4 z-20 inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-[12.5px] font-semibold text-ink whitespace-nowrap"
           >
             <ArrowUp className="h-3.5 w-3.5" strokeWidth={1.75} />
             Top
@@ -415,7 +415,7 @@ export function ExplorerShell({
       {/* Right Interactive Map */}
       <section
         aria-label="Milan interactive map"
-        className={`relative h-full flex-1 ${
+        className={`relative min-h-0 flex-1 lg:h-full ${
           mobileView === "list" ? "hidden lg:block" : "block"
         }`}
       >
@@ -442,15 +442,15 @@ export function ExplorerShell({
         />
       </section>
 
-      {/* Mobile Floating Switch */}
+      {/* Docked Mobile List/Map Switch Bar (Zero Overlap With Cards or Map Preview) */}
       {!selectedPlace ? (
-        <div className="fixed bottom-4 left-1/2 z-30 -translate-x-1/2 lg:hidden">
+        <div className="glass-surface z-20 flex shrink-0 items-center justify-center border-x-0 border-b-0 px-4 py-2.5 lg:hidden">
           <button
             type="button"
             onClick={() =>
               setMobileView((current) => (current === "list" ? "map" : "list"))
             }
-            className="btn-accent-glow inline-flex h-11 items-center gap-2 rounded-full px-5 text-[13px] font-semibold tabular-nums whitespace-nowrap"
+            className="btn-accent-glow inline-flex h-10 w-full max-w-[260px] items-center justify-center gap-2 rounded-full px-5 text-[13px] font-semibold tabular-nums whitespace-nowrap"
           >
             {mobileView === "list" ? (
               <>

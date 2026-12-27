@@ -16,7 +16,7 @@ import {
   ZONE_LABELS,
   ZoneSchema,
 } from "@/domain/entities/place.schema";
-import { Bookmark, ChevronDown, Search, X } from "lucide-react";
+import { Bookmark, Search, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 const FEATURED_CUISINES: readonly Cuisine[] = [
@@ -214,38 +214,31 @@ export function FilterControls({
         })}
       </div>
 
-      {/* Uniform-Height Horizontal Filter Row (36px Controls, Custom Non-Overlapping Chevrons) */}
+      {/* Uniform-Height Horizontal Filter Row (36px Controls, Single Clean Native Caret + Generous Padding) */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative inline-flex shrink-0 items-center">
-          <select
-            aria-label="Filter by Milan zone"
-            value={filter.zone ?? ""}
-            onChange={(event) => {
-              const raw = event.target.value;
-              if (!raw) {
-                onUpdateFilter({ zone: undefined });
-                return;
-              }
-              const parsed = ZoneSchema.safeParse(raw);
-              if (parsed.success) {
-                onUpdateFilter({ zone: parsed.data });
-              }
-            }}
-            className="btn-glass-hover h-9 appearance-none rounded-[9px] pl-3 pr-8 text-[12.5px] font-semibold text-ink focus:border-ink focus:outline-none whitespace-nowrap"
-          >
-            <option value="">All districts</option>
-            {ZoneSchema.options.map((zoneKey) => (
-              <option key={zoneKey} value={zoneKey}>
-                {ZONE_LABELS[zoneKey]}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            aria-hidden="true"
-            className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
-            strokeWidth={1.75}
-          />
-        </div>
+        <select
+          aria-label="Filter by Milan zone"
+          value={filter.zone ?? ""}
+          onChange={(event) => {
+            const raw = event.target.value;
+            if (!raw) {
+              onUpdateFilter({ zone: undefined });
+              return;
+            }
+            const parsed = ZoneSchema.safeParse(raw);
+            if (parsed.success) {
+              onUpdateFilter({ zone: parsed.data });
+            }
+          }}
+          className="btn-glass-hover h-9 shrink-0 rounded-[9px] pl-3 pr-7 text-[12.5px] font-semibold text-ink focus:border-ink focus:outline-none whitespace-nowrap"
+        >
+          <option value="">All districts</option>
+          {ZoneSchema.options.map((zoneKey) => (
+            <option key={zoneKey} value={zoneKey}>
+              {ZONE_LABELS[zoneKey]}
+            </option>
+          ))}
+        </select>
 
         <button
           type="button"
@@ -286,30 +279,23 @@ export function FilterControls({
           </button>
         ) : null}
 
-        <div className="relative inline-flex shrink-0 items-center">
-          <select
-            aria-label="Sort listings"
-            value={filter.sortBy ?? "default"}
-            onChange={(event) => {
-              const parsed = SortModeSchema.safeParse(event.target.value);
-              if (parsed.success) {
-                const nextSort: SortMode | undefined =
-                  parsed.data === "default" ? undefined : parsed.data;
-                onUpdateFilter({ sortBy: nextSort });
-              }
-            }}
-            className="btn-glass-hover h-9 appearance-none rounded-[9px] pl-3 pr-8 text-[12.5px] font-semibold text-ink focus:border-ink focus:outline-none whitespace-nowrap"
-          >
-            <option value="default">Sort: Open first</option>
-            <option value="price-asc">Price: € to €€€</option>
-            <option value="price-desc">Price: €€€ to €</option>
-          </select>
-          <ChevronDown
-            aria-hidden="true"
-            className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
-            strokeWidth={1.75}
-          />
-        </div>
+        <select
+          aria-label="Sort listings"
+          value={filter.sortBy ?? "default"}
+          onChange={(event) => {
+            const parsed = SortModeSchema.safeParse(event.target.value);
+            if (parsed.success) {
+              const nextSort: SortMode | undefined =
+                parsed.data === "default" ? undefined : parsed.data;
+              onUpdateFilter({ sortBy: nextSort });
+            }
+          }}
+          className="btn-glass-hover h-9 shrink-0 rounded-[9px] pl-3 pr-7 text-[12.5px] font-semibold text-ink focus:border-ink focus:outline-none whitespace-nowrap"
+        >
+          <option value="default">Sort: Open first</option>
+          <option value="price-asc">Price: € to €€€</option>
+          <option value="price-desc">Price: €€€ to €</option>
+        </select>
 
         {hasActiveFilters ? (
           <button
