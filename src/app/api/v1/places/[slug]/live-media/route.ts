@@ -14,6 +14,7 @@ interface RouteContext {
 }
 
 const PERSISTENT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const GALLERY_UPGRADE_CUTOFF_MS = Date.parse("2026-12-27T23:15:00.000Z");
 
 export async function GET(request: NextRequest, context: RouteContext) {
   const rate = liveMediaEndpointLimiter.check(
@@ -36,11 +37,21 @@ export async function GET(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Place not found" }, { status: 404 });
   }
 
-  // 1. Serve from persistent DB/state cache first (zero Google API cost!)
+  // 1. Serve from persistent DB/state cache first (zero Google API cost!),
+  // refreshing once if the cached row predates the full 10-photo venue gallery upgrade.
   const cached = await repo.getGoogleCache(place.id);
   if (cached) {
-    const ageMs = Date.now() - new Date(cached.syncedAt).getTime();
-    if (Number.isFinite(ageMs) && ageMs < PERSISTENT_CACHE_TTL_MS) {
+    const syncedMs = new Date(cached.syncedAt).getTime();
+    const ageMs = Date.now() - syncedMs;
+    const needsFullGalleryRefresh =
+      Boolean(process.env.GOOGLE_PLACES_API_KEY?.trim()) &&
+      cached.photos.length <= 3 &&
+      (!Number.isFinite(syncedMs) || syncedMs < GALLERY_UPGRADE_CUTOFF_MS);
+    if (
+      Number.isFinite(ageMs) &&
+      ageMs < PERSISTENT_CACHE_TTL_MS &&
+      !needsFullGalleryRefresh
+    ) {
       const fromCache = buildMediaResultFromCache(
         place,
         cached.photos,

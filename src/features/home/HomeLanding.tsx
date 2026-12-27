@@ -330,10 +330,10 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
         />
 
         {/* Quiet Single-Row Navigation Header */}
-        <header className="relative z-30 mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
+        <header className="relative z-30 mx-auto flex max-w-6xl items-center justify-between gap-2.5 px-4 py-4 sm:gap-4 sm:px-8 sm:py-5">
           <Link
             href="/"
-            className="inline-flex shrink-0 items-center gap-2 text-[19px] font-bold tracking-[-0.02em] text-ink whitespace-nowrap"
+            className="inline-flex shrink-0 items-center gap-2 text-[18px] font-bold tracking-[-0.02em] text-ink whitespace-nowrap sm:text-[19px]"
           >
             <span
               aria-hidden="true"
@@ -372,7 +372,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
             </Link>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <ThemeSwitcher compact />
             <button
               type="button"
@@ -383,7 +383,7 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
             </button>
             <Link
               href="/explore"
-              className="btn-accent-glow inline-flex h-9 items-center rounded-[10px] px-4 text-[13.5px] font-semibold whitespace-nowrap"
+              className="btn-accent-glow inline-flex h-9 items-center rounded-[10px] px-3.5 text-[13px] font-semibold whitespace-nowrap sm:px-4 sm:text-[13.5px]"
             >
               Open map
             </Link>
@@ -646,13 +646,17 @@ export function HomeLanding({ places, initialNowIso }: HomeLandingProps) {
                       <div className="flex h-[116px] w-full flex-col justify-end gap-1">
                         {marketPx > 0 ? (
                           <div
-                            className="w-full rounded-[6px] bg-market"
+                            className="w-full rounded-[6px] bg-market shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
                             style={{ height: `${marketPx}px` }}
                           />
                         ) : null}
                         <div
-                          className="w-full rounded-[6px] bg-restaurant"
-                          style={{ height: `${restaurantPx}px` }}
+                          className="w-full rounded-[6px] shadow-[inset_0_1px_0_rgba(255,255,255,0.24)]"
+                          style={{
+                            height: `${restaurantPx}px`,
+                            backgroundColor: "var(--theme-restaurant)",
+                            backgroundImage: "var(--theme-accent-gradient)",
+                          }}
                         />
                       </div>
 

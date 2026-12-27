@@ -12,13 +12,15 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import Link from "next/link";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 
 interface ReviewsAndMenuSectionProps {
   place: Place;
   liveMediaEnabled?: boolean;
-  onOpenPhoto: (url: string, caption: string) => void;
-  onLiveDataResolved?: (media: LivePlaceMediaResult | null) => void;
+  onLiveDataResolved?: (
+    media: LivePlaceMediaResult | null,
+    loading: boolean,
+  ) => void;
   onNotify?: (message: string) => void;
 }
 
@@ -29,7 +31,6 @@ interface CommunityReviewsResponse {
 export function ReviewsAndMenuSection({
   place,
   liveMediaEnabled = false,
-  onOpenPhoto,
   onLiveDataResolved,
   onNotify,
 }: ReviewsAndMenuSectionProps) {
@@ -37,6 +38,8 @@ export function ReviewsAndMenuSection({
   const [communityReviews, setCommunityReviews] = useState<PlaceReview[]>([]);
   const [loadingCommunity, setLoadingCommunity] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
+  const onLiveDataResolvedRef = useRef(onLiveDataResolved);
+  onLiveDataResolvedRef.current = onLiveDataResolved;
 
   const [authorName, setAuthorName] = useState("");
   const [rating, setRating] = useState(5);
@@ -62,9 +65,10 @@ export function ReviewsAndMenuSection({
     const controller = new AbortController();
     setLoadingCommunity(true);
     setLiveMedia(null);
-    onLiveDataResolved?.(null);
+    onLiveDataResolvedRef.current?.(null, liveMediaEnabled);
 
     async function load() {
+      let resolvedMedia: LivePlaceMediaResult | null = null;
       try {
         const reviewsPromise = fetch(
           `/api/v1/places/${encodeURIComponent(place.slug)}/reviews`,
@@ -89,21 +93,22 @@ export function ReviewsAndMenuSection({
 
         if (liveRes?.ok) {
           const media = (await liveRes.json()) as LivePlaceMediaResult;
+          resolvedMedia = media;
           setLiveMedia(media);
-          onLiveDataResolved?.(media);
         }
       } catch {
         // Ignore aborted requests
       } finally {
         if (!controller.signal.aborted) {
           setLoadingCommunity(false);
+          onLiveDataResolvedRef.current?.(resolvedMedia, false);
         }
       }
     }
 
     void load();
     return () => controller.abort();
-  }, [place.slug, liveMediaEnabled, onLiveDataResolved]);
+  }, [place.slug, liveMediaEnabled]);
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>,
@@ -242,67 +247,30 @@ export function ReviewsAndMenuSection({
         </a>
       </div>
 
-      {/* Live Google Places gallery & reviews */}
+      {/* Live Google Places rating & review excerpts (venue photos appear in Place Banner above) */}
       {liveMedia?.configured &&
-      (liveMedia.photos.length > 0 || liveMedia.reviews.length > 0) ? (
+      (liveMedia.rating !== null || liveMedia.reviews.length > 0) ? (
         <div className="space-y-3 border-t border-hairline pt-3.5">
           {liveMedia.rating !== null ? (
-            <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold text-ink">
-              <span className="inline-flex items-center gap-1 rounded-full bg-tint-honey px-2.5 py-0.5 tabular-nums">
-                <Star
-                  className="h-3.5 w-3.5 text-saffron"
-                  fill="currentColor"
-                />
-                {liveMedia.rating.toFixed(1)}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-bold text-ink">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-tint-honey px-2.5 py-0.5 tabular-nums">
+                  <Star
+                    className="h-3.5 w-3.5 text-saffron"
+                    fill="currentColor"
+                  />
+                  {liveMedia.rating.toFixed(1)}
+                </span>
+                {liveMedia.userRatingCount !== null ? (
+                  <span className="font-normal text-ink-muted tabular-nums">
+                    {liveMedia.userRatingCount.toLocaleString("en-US")} verified
+                    Google reviews
+                  </span>
+                ) : null}
+              </div>
+              <span className="text-[11px] font-medium text-ink-subtle">
+                Powered by Google
               </span>
-              {liveMedia.userRatingCount !== null ? (
-                <span className="font-normal text-ink-muted tabular-nums">
-                  {liveMedia.userRatingCount.toLocaleString("en-US")} verified
-                  Google reviews
-                </span>
-              ) : null}
-            </div>
-          ) : null}
-
-          {liveMedia.photos.length > 0 ? (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2 text-[12px]">
-                <p className="font-semibold text-ink-muted">
-                  Venue &amp; dish gallery
-                </p>
-                <span className="text-[11px] font-medium text-ink-subtle">
-                  Powered by Google
-                </span>
-              </div>
-              <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
-                {liveMedia.photos.map((photo) => (
-                  <button
-                    key={photo.url}
-                    type="button"
-                    onClick={() =>
-                      onOpenPhoto(
-                        photo.url,
-                        photo.attribution
-                          ? `${place.name} · Photo by ${photo.attribution} (Google Maps)`
-                          : `${place.name} · Venue photo (Google Maps)`,
-                      )
-                    }
-                    className="group relative h-[96px] w-[132px] shrink-0 overflow-hidden rounded-[12px] border border-hairline bg-brief text-left"
-                  >
-                    <img
-                      src={photo.url}
-                      alt={`${place.name} venue`}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                    {photo.attribution ? (
-                      <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-[var(--theme-overlay-dark)] px-2 py-0.5 text-[10px] font-medium text-[var(--theme-on-overlay-dark)]">
-                        © {photo.attribution}
-                      </span>
-                    ) : null}
-                  </button>
-                ))}
-              </div>
             </div>
           ) : null}
 

@@ -11,6 +11,7 @@ import { POST as postRefresh } from "@/app/api/v1/places/refresh/route";
 import { POST as postReport } from "@/app/api/v1/reports/route";
 import { GET as getSync } from "@/app/api/v1/sync/route";
 import { MILAN_SEED_PLACES } from "@/infrastructure/data/milanSeed";
+import { buildMediaResultFromCache } from "@/infrastructure/providers/googlePlacesEnricher";
 import { SeedPlaceRepository } from "@/infrastructure/repositories/seedPlaceRepository";
 import {
   SlidingWindowRateLimiter,
@@ -254,6 +255,29 @@ describe("API route security & caching contracts", () => {
     );
     expect(blocked.status).toBe(429);
     expect(blocked.headers.get("retry-after")).toBeTruthy();
+  });
+
+  it("returns all official Google venue photos (up to 10) without including review photos", () => {
+    const sample = MILAN_SEED_PLACES[0];
+    expect(sample).toBeDefined();
+    if (!sample) return;
+
+    const tenRefs = Array.from({ length: 10 }, (_, i) => ({
+      name: `places/ChIJTestPlace12345/photos/photo_${i}`,
+      widthPx: 1200,
+      heightPx: 800,
+      attribution: `Photographer ${i + 1}`,
+    }));
+    const result = buildMediaResultFromCache(
+      sample,
+      tenRefs,
+      [],
+      new Date().toISOString(),
+    );
+    expect(result.photos).toHaveLength(10);
+    expect(result.photos[0]?.url).toContain("?i=0");
+    expect(result.photos[9]?.url).toContain("?i=9");
+    expect(result.photos[9]?.attribution).toBe("Photographer 10");
   });
 
   it("persists community reviews to local JSON file and reloads after restart", async () => {

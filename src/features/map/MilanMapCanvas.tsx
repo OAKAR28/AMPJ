@@ -253,9 +253,17 @@ export function MilanMapCanvas({
           return;
         }
 
-        const initialStyle: MapStyleKey = isDarkRef.current
-          ? "dark"
-          : "liberty";
+        const domTheme =
+          typeof document !== "undefined"
+            ? document.documentElement.dataset.theme
+            : null;
+        const startDark =
+          domTheme === "sakura"
+            ? false
+            : domTheme === "dark"
+              ? true
+              : isDarkRef.current;
+        const initialStyle: MapStyleKey = startDark ? "dark" : "liberty";
         setMapStyle(initialStyle);
 
         const map = new maplibregl.Map({
@@ -916,58 +924,57 @@ export function MilanMapCanvas({
         </div>
       ) : null}
 
-      {/* Top-left Neighborhood Quick-Jump Strip */}
-      <div className="pointer-events-none absolute left-3 right-36 top-3 z-10 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-        {ZONE_JUMPS.map((item) => {
-          const isCurrent =
-            (item.key === "all" && activeZone === undefined) ||
-            activeZone === item.key;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => handleZoneJump(item)}
-              className={`pointer-events-auto inline-flex h-8 shrink-0 items-center rounded-[9px] px-3 text-[12px] font-semibold transition-all duration-150 whitespace-nowrap ${
-                isCurrent
-                  ? "border border-ink bg-ink text-canvas shadow-[var(--theme-shadow-btn)]"
-                  : "btn-glass-hover text-ink-muted hover:text-ink"
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
+      {/* Unified Non-Overlapping Top Map Bar (Zone Quick-Jump + Map Controls) */}
+      <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pr-1">
+          {ZONE_JUMPS.map((item) => {
+            const isCurrent =
+              (item.key === "all" && activeZone === undefined) ||
+              activeZone === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => handleZoneJump(item)}
+                className={`inline-flex h-8 shrink-0 items-center rounded-[9px] px-3 text-[12px] font-semibold transition-all duration-150 whitespace-nowrap ${
+                  isCurrent
+                    ? "border border-ink bg-ink text-canvas shadow-[var(--theme-shadow-btn)]"
+                    : "btn-glass-hover text-ink-muted hover:text-ink"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
 
-      {/* Top-right Map Controls */}
-      <div className="pointer-events-none absolute right-3 top-3 z-10 flex flex-col items-end gap-2">
-        <div className="pointer-events-auto flex items-center gap-1.5">
+        <div className="pointer-events-auto flex shrink-0 items-center justify-end gap-1.5 py-0.5">
           {!useSchematicFallback ? (
             <>
               <button
                 type="button"
                 onClick={handleToggleMapStyle}
                 title="Switch map basemap style"
-                className="btn-glass-hover inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3 text-[12px] font-semibold text-ink whitespace-nowrap"
+                className="btn-glass-hover inline-flex h-8 items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-semibold text-ink whitespace-nowrap"
               >
                 <Layers
                   className="h-3.5 w-3.5 shrink-0 text-ink-muted"
                   strokeWidth={1.5}
                 />
-                {styleToggleLabel}
+                <span>{styleToggleLabel}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleFitAll}
                 title="Fit all visible places"
-                className="btn-glass-hover inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3 text-[12px] font-semibold text-ink whitespace-nowrap"
+                className="btn-glass-hover inline-flex h-8 items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-semibold text-ink whitespace-nowrap"
               >
                 <Maximize2
                   className="h-3.5 w-3.5 shrink-0 text-ink-muted"
                   strokeWidth={1.5}
                 />
-                Fit
+                <span>Fit</span>
               </button>
             </>
           ) : null}
@@ -976,16 +983,21 @@ export function MilanMapCanvas({
             type="button"
             onClick={handleLocateMe}
             disabled={locating}
-            className="btn-glass-hover inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3 text-[12px] font-semibold text-ink disabled:opacity-60 whitespace-nowrap"
+            className="btn-glass-hover inline-flex h-8 items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-semibold text-ink disabled:opacity-60 whitespace-nowrap"
           >
             <LocateFixed
               className="h-3.5 w-3.5 shrink-0 text-restaurant"
               strokeWidth={1.5}
             />
-            {locating ? "Locating..." : userCoords ? "Located" : "Near me"}
+            <span>
+              {locating ? "Locating..." : userCoords ? "Located" : "Near me"}
+            </span>
           </button>
         </div>
+      </div>
 
+      {/* Right-Edge Zoom Stack & Geo Notice (Cleanly Clear of Top Bar) */}
+      <div className="pointer-events-none absolute right-3 top-[92px] z-10 flex flex-col items-end gap-2 sm:top-[54px]">
         {!useSchematicFallback ? (
           <div className="glass-pill pointer-events-auto flex flex-col divide-y divide-hairline overflow-hidden rounded-[10px]">
             <button
@@ -1014,9 +1026,9 @@ export function MilanMapCanvas({
         ) : null}
       </div>
 
-      {/* Bottom-left Floating Preview Card */}
+      {/* Bottom-left Floating Preview Card (Clear of Mobile List View Pill) */}
       {renderedPreviewCard ? (
-        <div className="pointer-events-none absolute bottom-16 left-3 z-10 lg:bottom-4 lg:left-4">
+        <div className="pointer-events-none absolute bottom-[72px] left-3 right-3 z-10 flex justify-center sm:right-auto sm:justify-start lg:bottom-4 lg:left-4">
           <MapPreviewCard
             place={renderedPreviewCard}
             nowUtc={nowUtc}

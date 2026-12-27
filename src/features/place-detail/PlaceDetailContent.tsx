@@ -27,10 +27,11 @@ import {
   ArrowUpRight,
   Bookmark,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Flag,
   Link2,
-  Maximize2,
   Navigation,
   Pencil,
   Star,
@@ -41,6 +42,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { FieldBriefBox } from "./FieldBriefBox";
 import { OpeningHoursTable } from "./OpeningHoursTable";
+import {
+  type BannerVenuePhoto,
+  PlaceBannerGallery,
+} from "./PlaceBannerGallery";
 import { ReviewsAndMenuSection } from "./ReviewsAndMenuSection";
 
 interface PlaceDetailContentProps {
@@ -74,42 +79,72 @@ export function PlaceDetailContent({
 }: PlaceDetailContentProps) {
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
   const [liveUpdate, setLiveUpdate] = useState<LivePlaceMediaResult | null>(
     null,
   );
-  const [lightbox, setLightbox] = useState<{
-    url: string;
-    caption: string;
-  } | null>(null);
+  const [liveLoading, setLiveLoading] = useState(liveMediaEnabled);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const { renderedValue: renderedLightbox, isExiting: lightboxExiting } =
-    useAnimatedPresence(lightbox, 180);
+  const { renderedValue: renderedLightboxIndex, isExiting: lightboxExiting } =
+    useAnimatedPresence(lightboxIndex, 180);
 
-  const handleOpenPhoto = useCallback((url: string, caption: string) => {
-    setLightbox({ url, caption });
+  const bannerPhotos = useMemo<BannerVenuePhoto[]>(() => {
+    if (liveUpdate && liveUpdate.photos.length > 0) {
+      return liveUpdate.photos.map((photo) => ({
+        url: photo.url,
+        attribution: photo.attribution,
+        verified: true,
+      }));
+    }
+    if (place.thumbnailUrl) {
+      return [
+        {
+          url: place.thumbnailUrl,
+          attribution: null,
+          verified: place.photoSource === "google",
+        },
+      ];
+    }
+    return [];
+  }, [liveUpdate, place.thumbnailUrl, place.photoSource]);
+
+  const handleOpenBannerLightbox = useCallback((index: number) => {
+    setLightboxIndex(index);
   }, []);
 
   const handleLiveDataResolved = useCallback(
-    (media: LivePlaceMediaResult | null) => {
+    (media: LivePlaceMediaResult | null, loading: boolean) => {
       setLiveUpdate(media);
+      setLiveLoading(loading);
     },
     [],
   );
 
   useEffect(() => {
-    if (!lightbox) {
+    if (lightboxIndex === null) {
       return;
     }
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.stopPropagation();
-        setLightbox(null);
+        setLightboxIndex(null);
+      } else if (event.key === "ArrowRight" && bannerPhotos.length > 1) {
+        event.preventDefault();
+        setLightboxIndex((prev) =>
+          prev === null ? null : (prev + 1) % bannerPhotos.length,
+        );
+      } else if (event.key === "ArrowLeft" && bannerPhotos.length > 1) {
+        event.preventDefault();
+        setLightboxIndex((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + bannerPhotos.length) % bannerPhotos.length,
+        );
       }
     };
     window.addEventListener("keydown", handleKey, true);
     return () => window.removeEventListener("keydown", handleKey, true);
-  }, [lightbox]);
+  }, [lightboxIndex, bannerPhotos.length]);
 
   const effectiveAddress = liveUpdate?.formattedAddress ?? place.address;
   const effectiveCoords = liveUpdate?.coordinates ?? place.coordinates;
@@ -122,12 +157,7 @@ export function PlaceDetailContent({
   const effectiveReviewCount =
     liveUpdate?.userRatingCount ?? place.googleReviewCount ?? null;
 
-  const liveHeroUrl = liveUpdate?.photos[0]?.url ?? null;
-  const activeHeroUrl = liveHeroUrl ?? place.thumbnailUrl;
-  const isVerifiedVenuePhoto =
-    liveHeroUrl !== null || place.photoSource === "google";
-  const showHeroPhoto =
-    activeHeroUrl !== null && failedPhotoUrl !== activeHeroUrl;
+  const hasBannerPhotos = bannerPhotos.length > 0;
 
   const status = evaluateOpeningStatus(effectiveOpeningHours, nowUtc);
   const isEstimatedHours = effectiveHoursSource === "estimated";
@@ -226,7 +256,7 @@ export function PlaceDetailContent({
   return (
     <article className="animate-fade-in-up space-y-5">
       {/* Main Header Card */}
-      <div className="glass-elevated space-y-4 rounded-[18px] p-5">
+      <div className="glass-elevated @container space-y-4 rounded-[18px] p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span
@@ -282,40 +312,15 @@ export function PlaceDetailContent({
           </div>
         </div>
 
-        {/* Hero Photo */}
-        {showHeroPhoto && activeHeroUrl ? (
-          <button
-            type="button"
-            onClick={() =>
-              handleOpenPhoto(
-                activeHeroUrl,
-                isVerifiedVenuePhoto
-                  ? `${place.name} · Verified Google venue photo`
-                  : `${place.name} · Representative ${place.kind === "restaurant" ? "dish" : "market"} photo`,
-              )
-            }
-            aria-label={`Expand ${place.name} photo`}
-            className="group relative block w-full overflow-hidden rounded-[12px] border border-hairline bg-brief text-left"
-          >
-            <img
-              key={activeHeroUrl}
-              src={activeHeroUrl}
-              alt={place.name}
-              onError={() => setFailedPhotoUrl(activeHeroUrl)}
-              className="h-[200px] w-full object-cover sm:h-[240px]"
-            />
-            <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-[7px] bg-[var(--theme-overlay-dark)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--theme-on-overlay-dark)]">
-              {isVerifiedVenuePhoto
-                ? "Verified venue photo"
-                : place.kind === "restaurant"
-                  ? "Representative dish photo"
-                  : "Representative market photo"}
-            </span>
-            <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-[7px] bg-[var(--theme-overlay-light)] px-2.5 py-1 text-[11.5px] font-semibold text-ink">
-              <Maximize2 className="h-3 w-3" strokeWidth={1.5} />
-              Zoom
-            </span>
-          </button>
+        {/* Multi-Photo Venue Banner (Official Restaurant Photos Only — Zero Review Photos) */}
+        {hasBannerPhotos ? (
+          <PlaceBannerGallery
+            key={place.id}
+            place={place}
+            photos={bannerPhotos}
+            loadingGallery={liveMediaEnabled && liveLoading}
+            onOpenLightbox={handleOpenBannerLightbox}
+          />
         ) : null}
 
         {/* Venue Title */}
@@ -364,70 +369,72 @@ export function PlaceDetailContent({
             </div>
           </div>
 
-          {!showHeroPhoto ? (
+          {!hasBannerPhotos ? (
             <div className="h-[60px] w-[76px] shrink-0 overflow-hidden rounded-[10px] border border-hairline bg-canvas">
               <PlacePlateIllustration place={place} />
             </div>
           ) : null}
         </div>
 
-        {/* Action Row: Direct OS Directions + Save + Share + Suggest Edit */}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        {/* Action Row: Container-Aware Full-Width Directions on Narrow Panes/Phones + Single Row on Wide Pages */}
+        <div className="flex flex-col gap-2 pt-1 @[480px]:flex-row @[480px]:items-center">
           <button
             type="button"
             onClick={() => onOpenMaps(effectivePlaceTarget)}
-            className="btn-accent-glow inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] px-4 text-[14px] font-semibold whitespace-nowrap"
+            className="btn-accent-glow inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] px-4 text-[14px] font-semibold whitespace-nowrap @[480px]:w-auto @[480px]:min-w-[152px] @[480px]:flex-1"
           >
             <Navigation className="h-4 w-4 shrink-0" strokeWidth={1.5} />
             Directions
           </button>
 
-          <button
-            type="button"
-            onClick={() => onToggleSaved(place)}
-            className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-3.5 text-[13.5px] font-semibold transition-all duration-150 whitespace-nowrap ${
-              saved
-                ? "border border-ink bg-ink text-canvas shadow-[var(--theme-shadow-btn)]"
-                : "btn-glass-hover text-ink"
-            }`}
-          >
-            <Bookmark
-              className="h-4 w-4 shrink-0"
-              strokeWidth={1.5}
-              fill={saved ? "currentColor" : "none"}
-            />
-            {saved ? "Saved" : "Save"}
-          </button>
+          <div className="grid w-full grid-cols-3 gap-2 @[480px]:flex @[480px]:w-auto @[480px]:shrink-0">
+            <button
+              type="button"
+              onClick={() => onToggleSaved(place)}
+              className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-3 text-[13.5px] font-semibold transition-all duration-150 whitespace-nowrap @[480px]:px-3.5 ${
+                saved
+                  ? "border border-ink bg-ink text-canvas shadow-[var(--theme-shadow-btn)]"
+                  : "btn-glass-hover text-ink"
+              }`}
+            >
+              <Bookmark
+                className="h-4 w-4 shrink-0"
+                strokeWidth={1.5}
+                fill={saved ? "currentColor" : "none"}
+              />
+              {saved ? "Saved" : "Save"}
+            </button>
 
-          <button
-            type="button"
-            onClick={handleShareLink}
-            className="btn-glass-hover inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-3.5 text-[13.5px] font-semibold text-ink whitespace-nowrap"
-          >
-            {copiedLink ? (
-              <>
-                <Check
-                  className="h-4 w-4 shrink-0 text-open"
-                  strokeWidth={1.75}
-                />
-                Copied
-              </>
-            ) : (
-              <>
-                <Link2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-                Share
-              </>
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={handleShareLink}
+              className="btn-glass-hover inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-3 text-[13.5px] font-semibold text-ink whitespace-nowrap @[480px]:px-3.5"
+            >
+              {copiedLink ? (
+                <>
+                  <Check
+                    className="h-4 w-4 shrink-0 text-open"
+                    strokeWidth={1.75}
+                  />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Link2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                  Share
+                </>
+              )}
+            </button>
 
-          <button
-            type="button"
-            onClick={() => onSuggestEdit(place)}
-            className="btn-glass-hover inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-3.5 text-[13.5px] font-semibold text-ink-muted hover:text-ink whitespace-nowrap"
-          >
-            <Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
-            Edit
-          </button>
+            <button
+              type="button"
+              onClick={() => onSuggestEdit(place)}
+              className="btn-glass-hover inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-3 text-[13.5px] font-semibold text-ink-muted hover:text-ink whitespace-nowrap @[480px]:px-3.5"
+            >
+              <Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+              Edit
+            </button>
+          </div>
         </div>
 
         {/* Metadata Pills */}
@@ -446,11 +453,10 @@ export function PlaceDetailContent({
       {/* Curated Field Brief */}
       <FieldBriefBox place={place} />
 
-      {/* Reviews, Live Google Gallery & Menu Photos */}
+      {/* Reviews & Friend Tasting Notes (Official Venue Gallery Lives in Place Banner Above) */}
       <ReviewsAndMenuSection
         place={place}
         liveMediaEnabled={liveMediaEnabled}
-        onOpenPhoto={handleOpenPhoto}
         onLiveDataResolved={handleLiveDataResolved}
         onNotify={onNotify}
       />
@@ -645,53 +651,101 @@ export function PlaceDetailContent({
         </div>
       </footer>
 
-      {/* Photo Lightbox (portaled to document.body so fixed inset-0 is never clipped) */}
-      {renderedLightbox && typeof document !== "undefined"
+      {/* Multi-Photo Venue Lightbox (portaled to document.body so fixed inset-0 is never clipped) */}
+      {renderedLightboxIndex !== null &&
+      bannerPhotos[renderedLightboxIndex] &&
+      typeof document !== "undefined"
         ? createPortal(
-            <dialog
-              open
-              aria-modal="true"
-              aria-label={`${place.name} photo viewer`}
-              className={`fixed inset-0 z-50 m-0 flex h-full w-full max-w-none max-h-none items-center justify-center border-0 bg-[var(--theme-backdrop)] p-4 ${
-                lightboxExiting ? "animate-fade-out" : "animate-fade-in"
-              }`}
-            >
-              <button
-                type="button"
-                aria-label="Close photo backdrop"
-                onClick={() => setLightbox(null)}
-                className="fixed inset-0 cursor-default bg-transparent"
-              />
-              <div
-                className={`relative z-10 max-w-3xl overflow-hidden rounded-[16px] border border-hairline bg-surface shadow-[var(--theme-shadow-floating)] ${
-                  lightboxExiting ? "animate-zoom-out" : "animate-zoom-in"
-                }`}
-              >
-                <img
-                  src={renderedLightbox.url}
-                  alt={renderedLightbox.caption}
-                  className="max-h-[80dvh] w-full bg-brief object-contain"
-                />
-                <div className="flex items-center justify-between gap-3 border-t border-hairline bg-surface px-4 py-3 text-ink">
-                  <div className="min-w-0">
-                    <p className="truncate text-[14.5px] font-semibold">
-                      {renderedLightbox.caption}
-                    </p>
-                    <p className="truncate text-[12px] text-ink-muted">
-                      {effectiveAddress}
-                    </p>
-                  </div>
+            (() => {
+              const activePhoto = bannerPhotos[renderedLightboxIndex];
+              if (!activePhoto) return null;
+              const caption = activePhoto.attribution
+                ? `${place.name} · Photo by ${activePhoto.attribution} (Google)`
+                : `${place.name} · Verified venue photo (Google)`;
+              return (
+                <dialog
+                  open
+                  aria-modal="true"
+                  aria-label={`${place.name} photo viewer`}
+                  className={`fixed inset-0 z-50 m-0 flex h-full w-full max-w-none max-h-none items-center justify-center border-0 bg-[var(--theme-backdrop)] p-4 ${
+                    lightboxExiting ? "animate-fade-out" : "animate-fade-in"
+                  }`}
+                >
                   <button
                     type="button"
-                    onClick={() => setLightbox(null)}
-                    aria-label="Close photo viewer"
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-canvas text-ink hover:border-ink/40"
+                    aria-label="Close photo backdrop"
+                    onClick={() => setLightboxIndex(null)}
+                    className="fixed inset-0 cursor-default bg-transparent"
+                  />
+                  <div
+                    className={`relative z-10 w-full max-w-3xl overflow-hidden rounded-[16px] border border-hairline bg-surface shadow-[var(--theme-shadow-floating)] ${
+                      lightboxExiting ? "animate-zoom-out" : "animate-zoom-in"
+                    }`}
                   >
-                    <X className="h-4 w-4" strokeWidth={1.5} />
-                  </button>
-                </div>
-              </div>
-            </dialog>,
+                    <div className="relative bg-brief">
+                      <img
+                        src={activePhoto.url}
+                        alt={caption}
+                        className="max-h-[76dvh] w-full object-contain"
+                      />
+                      {bannerPhotos.length > 1 ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setLightboxIndex(
+                                (renderedLightboxIndex -
+                                  1 +
+                                  bannerPhotos.length) %
+                                  bannerPhotos.length,
+                              )
+                            }
+                            aria-label="Previous photo"
+                            className="absolute left-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--theme-overlay-dark)] text-[var(--theme-on-overlay-dark)] shadow-lg"
+                          >
+                            <ChevronLeft className="h-5 w-5" strokeWidth={2} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setLightboxIndex(
+                                (renderedLightboxIndex + 1) %
+                                  bannerPhotos.length,
+                              )
+                            }
+                            aria-label="Next photo"
+                            className="absolute right-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--theme-overlay-dark)] text-[var(--theme-on-overlay-dark)] shadow-lg"
+                          >
+                            <ChevronRight className="h-5 w-5" strokeWidth={2} />
+                          </button>
+                          <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-[var(--theme-overlay-dark)] px-3 py-1 text-[12px] font-semibold text-[var(--theme-on-overlay-dark)] tabular-nums">
+                            {renderedLightboxIndex + 1} / {bannerPhotos.length}
+                          </span>
+                        </>
+                      ) : null}
+                    </div>
+                    <div className="flex items-center justify-between gap-3 border-t border-hairline bg-surface px-4 py-3 text-ink">
+                      <div className="min-w-0">
+                        <p className="truncate text-[14.5px] font-semibold">
+                          {caption}
+                        </p>
+                        <p className="truncate text-[12px] text-ink-muted">
+                          {effectiveAddress}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setLightboxIndex(null)}
+                        aria-label="Close photo viewer"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-canvas text-ink hover:border-ink/40"
+                      >
+                        <X className="h-4 w-4" strokeWidth={1.5} />
+                      </button>
+                    </div>
+                  </div>
+                </dialog>
+              );
+            })(),
             document.body,
           )
         : null}

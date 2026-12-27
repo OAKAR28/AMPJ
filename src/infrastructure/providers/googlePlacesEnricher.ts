@@ -83,7 +83,7 @@ interface ResolvedPhotoCacheEntry {
   uri: string;
 }
 
-const MAX_PHOTOS_PER_PLACE = 3;
+const MAX_PHOTOS_PER_PLACE = 10;
 const ENRICHMENT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const PHOTO_URI_CACHE_TTL_MS = 15 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 250;

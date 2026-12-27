@@ -68,19 +68,19 @@ export function PlaceDetailPageClient({
   return (
     <div className="min-h-dvh text-ink">
       <header className="glass-surface sticky top-0 z-20 border-x-0 border-t-0">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
           <Link
             href={`/explore?place=${encodeURIComponent(place.slug)}`}
-            className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink transition-colors hover:text-restaurant whitespace-nowrap"
+            className="inline-flex shrink-0 items-center gap-1.5 text-[13.5px] font-semibold text-ink transition-colors hover:text-restaurant whitespace-nowrap sm:text-[14px]"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={1.5} />
             Back to map
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-[16px] font-bold tracking-[-0.02em] text-ink whitespace-nowrap"
+              className="hidden items-center gap-2 text-[16px] font-bold tracking-[-0.02em] text-ink whitespace-nowrap sm:inline-flex"
             >
               <span
                 className="h-2.5 w-2.5 rounded-full bg-restaurant"

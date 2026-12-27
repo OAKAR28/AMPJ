@@ -41,7 +41,9 @@ export function ThemeSwitcher({
                   : "px-2.5 text-[12.5px]"
             } ${
               active
-                ? "bg-ink text-canvas shadow-[var(--theme-shadow-btn)]"
+                ? item.id === "sakura"
+                  ? "bg-restaurant text-on-restaurant shadow-[var(--theme-shadow-btn)]"
+                  : "bg-ink text-canvas shadow-[var(--theme-shadow-btn)]"
                 : "text-ink-muted hover:text-ink"
             }`}
           >

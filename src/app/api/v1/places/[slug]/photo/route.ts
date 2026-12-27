@@ -21,7 +21,9 @@ const ALLOWED_RASTER_MIME_TYPES = new Set([
   "image/avif",
 ]);
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const MAX_PHOTO_INDEX = 9;
 const PHOTO_REF_TTL_MS = 24 * 60 * 60 * 1000;
+const GALLERY_UPGRADE_CUTOFF_MS = Date.parse("2026-12-27T23:15:00.000Z");
 
 function unavailablePhotoResponse(): NextResponse {
   return NextResponse.json(
@@ -148,20 +150,29 @@ export async function GET(
     10,
   );
   const photoIndex =
-    Number.isFinite(rawIndex) && rawIndex >= 0 && rawIndex <= 2 ? rawIndex : 0;
+    Number.isFinite(rawIndex) && rawIndex >= 0 && rawIndex <= MAX_PHOTO_INDEX
+      ? rawIndex
+      : 0;
 
   if (!process.env.GOOGLE_PLACES_API_KEY?.trim()) {
     return unavailablePhotoResponse();
   }
 
   let cache = await repo.getGoogleCache(place.id);
-  const cacheAgeMs = cache
-    ? Date.now() - new Date(cache.syncedAt).getTime()
+  const syncedMs = cache ? new Date(cache.syncedAt).getTime() : Number.NaN;
+  const cacheAgeMs = Number.isFinite(syncedMs)
+    ? Date.now() - syncedMs
     : Number.POSITIVE_INFINITY;
+  const needsGalleryUpgrade =
+    cache !== null &&
+    photoIndex >= cache.photos.length &&
+    cache.photos.length <= 3 &&
+    (!Number.isFinite(syncedMs) || syncedMs < GALLERY_UPGRADE_CUTOFF_MS);
   const cacheFresh =
     cache !== null &&
     Number.isFinite(cacheAgeMs) &&
-    cacheAgeMs < PHOTO_REF_TTL_MS;
+    cacheAgeMs < PHOTO_REF_TTL_MS &&
+    !needsGalleryUpgrade;
 
   if (!cache || !cacheFresh) {
     const live = await fetchLiveGooglePlaceMedia(place);

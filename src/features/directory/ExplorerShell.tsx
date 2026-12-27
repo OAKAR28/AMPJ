@@ -222,6 +222,10 @@ export function ExplorerShell({
       window.clearTimeout(urlSyncTimerRef.current);
     }
     urlSyncTimerRef.current = window.setTimeout(() => {
+      if (window.location.pathname !== pathname) {
+        urlSyncTimerRef.current = null;
+        return;
+      }
       const nextParams = buildSearchParams(filterState, selectedSlug);
       const query = nextParams.toString();
       const nextUrl = query ? `${pathname}?${query}` : pathname;
@@ -384,7 +388,7 @@ export function ExplorerShell({
               listScrollRef.current?.scrollTo({ top: 0, behavior: "smooth" })
             }
             aria-label="Scroll back to top"
-            className="btn-glass-hover absolute bottom-20 right-4 z-10 inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-[12.5px] font-semibold text-ink lg:bottom-4 whitespace-nowrap"
+            className="btn-glass-hover absolute bottom-20 right-4 z-20 inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-[12.5px] font-semibold text-ink lg:bottom-4 whitespace-nowrap"
           >
             <ArrowUp className="h-3.5 w-3.5" strokeWidth={1.75} />
             Top
@@ -440,7 +444,7 @@ export function ExplorerShell({
 
       {/* Mobile Floating Switch */}
       {!selectedPlace ? (
-        <div className="fixed bottom-4 left-1/2 z-20 -translate-x-1/2 lg:hidden">
+        <div className="fixed bottom-4 left-1/2 z-30 -translate-x-1/2 lg:hidden">
           <button
             type="button"
             onClick={() =>

@@ -149,6 +149,12 @@ export class PostgresPlaceRepository implements IAppRepository {
   private readonly db: PostgresJsDatabase;
   private initPromise: Promise<void> | null = null;
   private lastRefreshedAt: string | null = null;
+  private placesCache: { places: Place[]; expiresAt: number } | null = null;
+  private static readonly PLACES_CACHE_TTL_MS = 15_000;
+
+  private invalidatePlacesCache(): void {
+    this.placesCache = null;
+  }
 
   constructor(databaseUrl: string) {
     this.client = postgres(databaseUrl, {
@@ -199,15 +205,33 @@ export class PostgresPlaceRepository implements IAppRepository {
 
   public async findAll(): Promise<Place[]> {
     await this.ensureInitialized();
+    const now = Date.now();
+    if (this.placesCache && this.placesCache.expiresAt > now) {
+      return this.placesCache.places;
+    }
     const rows = await this.db
       .select()
       .from(placesTable)
       .where(isNull(placesTable.deletedAt));
-    return rows.map(rowToPlace).filter((item): item is Place => item !== null);
+    const parsed = rows
+      .map(rowToPlace)
+      .filter((item): item is Place => item !== null);
+    this.placesCache = {
+      places: parsed,
+      expiresAt: now + PostgresPlaceRepository.PLACES_CACHE_TTL_MS,
+    };
+    return parsed;
   }
 
   public async findBySlug(slug: string): Promise<Place | null> {
     await this.ensureInitialized();
+    const now = Date.now();
+    if (this.placesCache && this.placesCache.expiresAt > now) {
+      const hit = this.placesCache.places.find((p) => p.slug === slug);
+      if (hit) {
+        return hit;
+      }
+    }
     const rows = await this.db
       .select()
       .from(placesTable)
@@ -320,6 +344,7 @@ export class PostgresPlaceRepository implements IAppRepository {
       .from(placesTable)
       .where(isNull(placesTable.deletedAt));
     this.lastRefreshedAt = new Date().toISOString();
+    this.invalidatePlacesCache();
 
     return { total: active[0]?.count ?? 0, added, updated };
   }
@@ -372,6 +397,7 @@ export class PostgresPlaceRepository implements IAppRepository {
           updatedAt: new Date(),
         })
         .where(eq(placesTable.id, placeId));
+      this.invalidatePlacesCache();
       return { place: null, removedPermanentlyClosed: true };
     }
 
@@ -386,6 +412,7 @@ export class PostgresPlaceRepository implements IAppRepository {
       .where(eq(placesTable.id, placeId));
 
     this.lastRefreshedAt = new Date().toISOString();
+    this.invalidatePlacesCache();
     return { place: updated, removedPermanentlyClosed: false };
   }
 
@@ -755,6 +782,7 @@ export class PostgresPlaceRepository implements IAppRepository {
         createdAt: now,
       });
 
+      this.invalidatePlacesCache();
       return {
         request: this.mapChangeRequestRow(claimed),
         appliedPlace,
